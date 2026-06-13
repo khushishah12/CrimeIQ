@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 
-const headline = "A city generates thousands of crime data points every day.";
+const headline = "Karnataka generates thousands of crime data points every day.";
 
 function InkDropParticles({ show }: { show: boolean }) {
   const particles = useMemo(() => {
@@ -126,10 +126,12 @@ function CharacterReveal({
 
 export default function NewspaperOverlay({
   phase,
+  dissolvePhase = 0,
 }: {
   phase: number;
+  dissolvePhase?: number;
 }) {
-  const visibility = Math.max(0, Math.min(1, (phase - 0.1) / 0.9));
+  const visibility = Math.max(0, Math.min(1, (phase - 0.1) / 0.9)) * Math.max(0, 1 - dissolvePhase * 1.5);
 
   return (
     <motion.div
@@ -176,7 +178,7 @@ export default function NewspaperOverlay({
                 className="text-[10px] sm:text-xs tracking-[0.25em] font-medium"
                 style={{ color: "#8b7355" }}
               >
-                  CRIME INTELLIGENCE REPORT
+                  KARNATAKA POLICE DAILY BRIEF
               </span>
             </motion.div>
 
@@ -214,9 +216,9 @@ export default function NewspaperOverlay({
               animate={visibility > 0.75 ? { opacity: 0.6 } : { opacity: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
             >
-              Every incident in a modern city generates data — from 911 calls
+              Every incident across Karnataka generates data — from PCR calls
               and patrol reports to surveillance feeds and community tips.
-              CrimeIQ transforms this stream into actionable intelligence.
+              The Karnataka Police transforms this stream into actionable intelligence.
             </motion.p>
           </div>
 

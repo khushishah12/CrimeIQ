@@ -5,6 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import Newspaper3D from "./Newspaper3D";
+import DissolutionParticles from "./DissolutionParticles";
+import DataFlowParticles from "./DataFlowParticles";
 
 const CITY_SIZE = 7;
 const BLOCK_SIZE = 4;
@@ -499,24 +501,29 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
   const sceneRef = useRef<THREE.Group>(null);
   const idlePhase = useRef(0);
 
-  const cameraPhase = Math.min(scrollProgress / 0.2, 1);
-  const newspaperPhase = Math.max(0, Math.min(1, (scrollProgress - 0.15) / 0.45));
+  const cameraPhase = Math.min(scrollProgress / 0.12, 1);
+  const newspaperPhase = Math.max(0, Math.min(1, (scrollProgress - 0.08) / 0.24));
+  const dissolvePhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
+  const dataFlowActive = scrollProgress > 0.5;
 
   useFrame(({ clock }) => {
     if (!cameraRef.current) return;
     const cam = cameraRef.current;
 
     const startPos: [number, number, number] = [32, 24, 32];
-    const endPos: [number, number, number] = [10, 8, 10];
-    const startTarget: [number, number, number] = [0, 0, 0];
-    const endTarget: [number, number, number] = [0, 1.5, 0];
+    const midPos: [number, number, number] = [10, 8, 10];
+    const endPos: [number, number, number] = [8, 6, 8];
 
     const ct = Math.min(cameraPhase, 1);
     const easeT = 1 - Math.pow(1 - ct, 2);
+    const slowDrift = scrollProgress > 0.3 ? Math.min((scrollProgress - 0.3) / 0.6, 1) : 0;
 
     const baseX = startPos[0] + (endPos[0] - startPos[0]) * easeT;
     const baseY = startPos[1] + (endPos[1] - startPos[1]) * easeT;
     const baseZ = startPos[2] + (endPos[2] - startPos[2]) * easeT;
+
+    const extraGlideX = Math.sin(slowDrift * Math.PI * 0.5) * 2;
+    const extraGlideZ = Math.cos(slowDrift * Math.PI * 0.5) * 2;
 
     const idleAmp = 0.2 * (1 - ct * 0.9);
     idlePhase.current += 0.002;
@@ -524,9 +531,9 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
     const driftY = Math.sin(idlePhase.current * 0.5 + 1) * idleAmp * 0.4;
     const driftZ = Math.cos(idlePhase.current * 0.6) * idleAmp;
 
-    cam.position.x = baseX + driftX;
+    cam.position.x = baseX + extraGlideX + driftX;
     cam.position.y = baseY + driftY;
-    cam.position.z = baseZ + driftZ;
+    cam.position.z = baseZ + extraGlideZ + driftZ;
 
     cam.lookAt(0, 1.5 * easeT, 0);
   });
@@ -575,7 +582,9 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
       <Drones />
       <DataParticles />
       <EnvironmentParticles />
-      <Newspaper3D phase={newspaperPhase} />
+      <Newspaper3D phase={newspaperPhase} dissolve={dissolvePhase} />
+      <DissolutionParticles phase={dissolvePhase} />
+      <DataFlowParticles active={dataFlowActive} />
       <SunDisk />
       <SunriseSky />
 

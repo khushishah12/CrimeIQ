@@ -19,8 +19,8 @@ const Effects = dynamic(
 );
 
 export default function HeroCanvas({ scrollProgress = 0 }: { scrollProgress: number }) {
-  const newspaperPhase = Math.max(0, Math.min(1, (scrollProgress - 0.15) / 0.55));
-  const dofAmount = Math.max(0, Math.min(1, (newspaperPhase - 0.4) / 0.4));
+  const dissolvePhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
+  const dofAmount = Math.max(0, Math.min(1, (dissolvePhase - 0.2) / 0.6));
 
   return (
     <div className="fixed inset-0 z-0">

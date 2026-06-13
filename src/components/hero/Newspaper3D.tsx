@@ -17,9 +17,10 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-export default function Newspaper3D({ phase }: { phase: number }) {
+export default function Newspaper3D({ phase, dissolve = 0 }: { phase: number; dissolve?: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const origRef = useRef<Float32Array | null>(null);
+  const matRef = useRef<THREE.MeshPhysicalMaterial>(null);
 
   const geometry = useMemo(() => {
     const geo = new THREE.PlaneGeometry(1, 1.4, 12, 16);
@@ -29,10 +30,16 @@ export default function Newspaper3D({ phase }: { phase: number }) {
 
   useFrame(({ clock }) => {
     const mesh = meshRef.current;
+    const mat = matRef.current;
     if (!mesh) return;
 
     const t = Math.max(0, Math.min(1, phase));
     const et = easeInOutCubic(t);
+
+    if (mat) {
+      mat.opacity = Math.max(0, 1 - dissolve * 1.5);
+      mat.transparent = dissolve > 0.01 || t < 1;
+    }
 
     mesh.position.lerpVectors(START_POS, END_POS, et);
 
@@ -78,6 +85,7 @@ export default function Newspaper3D({ phase }: { phase: number }) {
   return (
     <mesh ref={meshRef} geometry={geometry} castShadow receiveShadow>
       <meshPhysicalMaterial
+        ref={matRef}
         color="#f2ede4"
         roughness={0.65}
         metalness={0}
@@ -85,6 +93,7 @@ export default function Newspaper3D({ phase }: { phase: number }) {
         clearcoat={0.04}
         clearcoatRoughness={0.8}
         envMapIntensity={0.3}
+        transparent
       />
     </mesh>
   );

@@ -7,10 +7,16 @@ import GridOverlay from "../ui/GridOverlay";
 import ScrollIndicator from "../ui/ScrollIndicator";
 import HeroCanvas from "./HeroCanvas";
 import NewspaperOverlay from "./NewspaperOverlay";
+import NotificationCards from "./NotificationCards";
 
 export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: number }) {
-  const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.45) / 0.4));
+  const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.20));
+  const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
+  const notifPhase = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.23));
+  const headlinePhase = Math.max(0, Math.min(1, (scrollProgress - 0.68) / 0.17));
   const uiOpacity = Math.max(0, Math.min(1, 1 - (scrollProgress - 0.1) / 0.3));
+
+  const overlayOpacity = Math.max(0, 1 - dissolveOverlayPhase * 1.2);
 
   return (
     <>
@@ -44,7 +50,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
                 }}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ff7a45] animate-pulse" />
-                AI-Powered Crime Intelligence
+                Karnataka State Police · Crime Intelligence
               </span>
             </motion.div>
 
@@ -58,7 +64,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
               }}
               className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-6"
             >
-              <span className="text-gradient-warm">Every city</span>
+              <span className="text-gradient-warm">Every district</span>
               <br />
               <span className="text-white">has a pattern.</span>
             </motion.h1>
@@ -73,8 +79,8 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
               }}
               className="text-base sm:text-lg md:text-xl text-[rgba(255,255,255,0.4)] max-w-2xl mx-auto leading-relaxed font-light"
             >
-              Millions of daily incidents generate data, signals, and patterns
-              that reveal how crime moves through a city.
+              Across 30 districts, millions of daily incidents generate data, signals, and patterns
+              that reveal how crime moves across Karnataka.
             </motion.p>
 
             <motion.div
@@ -105,7 +111,42 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
         </div>
       </section>
 
-      <NewspaperOverlay phase={overlayPhase} />
+      <NewspaperOverlay
+        phase={overlayPhase}
+        dissolvePhase={dissolveOverlayPhase}
+      />
+
+      <NotificationCards phase={notifPhase} />
+
+      <div className="fixed inset-0 z-20 pointer-events-none flex items-center justify-center">
+        <motion.div
+          className="text-center max-w-3xl px-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: headlinePhase }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <motion.h2
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: headlinePhase, y: headlinePhase > 0 ? 0 : 30 }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <span className="text-gradient-warm">Every day, thousands</span>
+            <br />
+            <span className="text-white">of reports flow through Karnataka.</span>
+          </motion.h2>
+
+          <motion.p
+            className="text-base sm:text-lg md:text-xl text-[rgba(255,255,255,0.35)] max-w-xl mx-auto leading-relaxed font-light"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: Math.max(0, headlinePhase - 0.3), y: headlinePhase > 0.3 ? 0 : 20 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          >
+            From citizen requests to patrol dispatches, information moves
+            continuously across the Karnataka Police network.
+          </motion.p>
+        </motion.div>
+      </div>
     </>
   );
 }

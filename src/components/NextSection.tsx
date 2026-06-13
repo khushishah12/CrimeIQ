@@ -36,7 +36,7 @@ export default function NextSection({ visible }: { visible: boolean }) {
             Turn scattered crime data
           </span>
           <br />
-          <span className="text-white">into actionable intelligence.</span>
+          <span className="text-white">into actionable intelligence for Karnataka Police.</span>
         </motion.h2>
 
         <motion.p
@@ -45,9 +45,9 @@ export default function NextSection({ visible }: { visible: boolean }) {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="text-base sm:text-lg text-[rgba(255,255,255,0.4)] max-w-xl mx-auto leading-relaxed font-light"
         >
-          CrimeIQ ingests millions of data points across police records,
-          911 dispatch, surveillance networks, and community reports — delivering
-          real-time threat analysis to investigators and city officials.
+           The Karnataka Police platform ingests millions of data points across
+           police records, PCR dispatch, surveillance networks, and community reports —
+           delivering real-time threat analysis to investigators across 30 districts.
         </motion.p>
 
         <motion.div

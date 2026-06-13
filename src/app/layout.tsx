@@ -15,13 +15,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CrimeIQ — AI-Powered Crime Intelligence Platform",
+  title: "Karnataka Police — AI-Powered Crime Intelligence Platform",
   description:
-    "Every city has a pattern. Millions of daily incidents generate data, signals, and patterns that reveal how crime moves through a city.",
+    "Every district has a pattern. Across 30 districts, millions of daily incidents generate data, signals, and patterns that reveal how crime moves across Karnataka.",
   openGraph: {
-    title: "CrimeIQ — AI-Powered Crime Intelligence Platform",
+    title: "Karnataka Police — AI-Powered Crime Intelligence Platform",
     description:
-      "Every city has a pattern. Millions of daily incidents generate data, signals, and patterns that reveal how crime moves through a city.",
+      "Every district has a pattern. Across 30 districts, millions of daily incidents generate data, signals, and patterns that reveal how crime moves across Karnataka.",
   },
 };
 
