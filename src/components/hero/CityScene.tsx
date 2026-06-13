@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -11,6 +11,15 @@ import ReportDataDots from "./ReportDataDots";
 import NetworkLines from "./NetworkLines";
 import AIScanWave from "./AIScanWave";
 import IndiaStateBoundaries from "./IndiaStateBoundaries";
+import DataStreams from "./DataStreams";
+import DigitalGrid from "./DigitalGrid";
+import KarnatakaDistricts from "./KarnatakaDistricts";
+import KarnatakaDistrictLabels from "./KarnatakaDistrictLabels";
+import KarnatakaGlow from "./KarnatakaGlow";
+import ReportIndicators from "./ReportIndicators";
+import StarField from "./StarField";
+import IndiaFill from "./IndiaFill";
+import { pointInPolygon, STATE_BOUNDARIES } from "./IndiaMapData";
 
 const CITY_SIZE = 7;
 const BLOCK_SIZE = 4;
@@ -446,6 +455,15 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
   const cityOpacity = Math.max(0, 1 - cityDissolvePhase * 1.2);
   const skyFade = Math.max(0, Math.min(1, (nationalTransitionPhase - 0.1) / 0.6));
 
+  const karnatakaDivePhase = Math.max(0, Math.min(1, (scrollProgress - 0.92) / 0.05));
+  const districtDrawPhase = Math.max(0, Math.min(1, (scrollProgress - 0.94) / 0.04));
+  const karnatakaGlowPhase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.05));
+  const districtLabelPhase = Math.max(0, Math.min(1, (scrollProgress - 0.95) / 0.03));
+  const reportIndicatorPhase = Math.max(0, Math.min(1, (scrollProgress - 0.96) / 0.03));
+  const dataStreamPhase = Math.max(0, Math.min(1, (scrollProgress - 0.92) / 0.06));
+  const nonKarnatakaFade = Math.max(0, Math.min(1, 1 - (karnatakaDivePhase - 0.2) * 1.5));
+  const hoveredState = useRef(-1);
+
   useFrame(({ clock }) => {
     if (!cameraRef.current) return;
     const cam = cameraRef.current;
@@ -488,11 +506,18 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
     const descentOffsetY = (karnatakaPos[1] - nationalPos[1]) * dtEased;
     const descentOffsetZ = (karnatakaPos[2] - nationalPos[2]) * dtEased;
 
-    const totalOffsetX = aerialOffsetX + nationalOffsetX + descentOffsetX;
-    const totalOffsetY = aerialOffsetY + nationalOffsetY + descentOffsetY;
-    const totalOffsetZ = aerialOffsetZ + nationalOffsetZ + descentOffsetZ;
+    const kd = Math.max(0, Math.min(1, karnatakaDivePhase));
+    const kdEased = 1 - Math.pow(1 - kd, 3);
+    const karnatakaClosePos: [number, number, number] = [-1.5, 12, 4];
+    const diveX = (karnatakaClosePos[0] - karnatakaPos[0]) * kdEased;
+    const diveY = (karnatakaClosePos[1] - karnatakaPos[1]) * kdEased;
+    const diveZ = (karnatakaClosePos[2] - karnatakaPos[2]) * kdEased;
 
-    const idleAmp = 0.2 * (1 - ct * 0.9) * (1 - pullUp * 0.8) * (1 - ntEased * 0.9);
+    const totalOffsetX = aerialOffsetX + nationalOffsetX + descentOffsetX + diveX;
+    const totalOffsetY = aerialOffsetY + nationalOffsetY + descentOffsetY + diveY;
+    const totalOffsetZ = aerialOffsetZ + nationalOffsetZ + descentOffsetZ + diveZ;
+
+    const idleAmp = 0.2 * (1 - ct * 0.9) * (1 - pullUp * 0.8) * (1 - ntEased * 0.9) * (1 - kdEased * 0.9);
     idlePhase.current += 0.002;
     const driftX = Math.sin(idlePhase.current * 0.7) * idleAmp;
     const driftY = Math.sin(idlePhase.current * 0.5 + 1) * idleAmp * 0.4;
@@ -502,12 +527,23 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
     cam.position.y = baseY + totalOffsetY + driftY;
     cam.position.z = baseZ + extraGlideZ + totalOffsetZ + driftZ;
 
-    const camFov = 30 + ntEased * 8 + dtEased * 5;
+    const camFov = 30 + ntEased * 8 + dtEased * 5 + kdEased * 3;
     cam.fov = camFov;
     cam.updateProjectionMatrix();
 
-    const lookAtHeight = 1.5 * easeT * (1 - pullEased * 0.8) * (1 - ntEased * 0.5);
-    cam.lookAt(0, lookAtHeight - ntEased * 2, 0);
+    const lookAtHeight = 1.5 * easeT * (1 - pullEased * 0.8) * (1 - ntEased * 0.5) * (1 - kdEased * 0.3) + kdEased * 1.5;
+    const lookAtX = kdEased * -0.2;
+    cam.lookAt(lookAtX, lookAtHeight - ntEased * 2, 0);
+
+    hoveredState.current = -1;
+    const mapX = cam.position.x * 0.4;
+    const mapZ = cam.position.z * 0.4;
+    for (let s = 0; s < STATE_BOUNDARIES.length; s++) {
+      if (pointInPolygon(mapX, mapZ, STATE_BOUNDARIES[s].points)) {
+        hoveredState.current = s;
+        break;
+      }
+    }
   });
 
   return (
@@ -533,10 +569,18 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
       <Newspaper3D phase={newspaperPhase} dissolve={dissolvePhase} />
       <DissolutionParticles phase={dissolvePhase} />
       <DataFlowParticles active={dataFlowActive} />
-      <ReportDataDots density={densityPhase} morphPhase={morphPhase} />
+      <ReportDataDots density={densityPhase} morphPhase={morphPhase} karnatakaBoost={karnatakaDivePhase} />
       <NetworkLines density={densityPhase} />
       <AIScanWave phase={scanWavePhase} />
-      <IndiaStateBoundaries phase={stateBoundaryPhase} />
+      <IndiaStateBoundaries phase={stateBoundaryPhase} nonKarnatakaFade={nonKarnatakaFade} hoveredState={hoveredState.current} />
+      <DigitalGrid phase={nationalTransitionPhase} />
+      <DataStreams phase={dataStreamPhase} />
+      <KarnatakaDistricts drawPhase={districtDrawPhase} highlight={karnatakaDivePhase} />
+      <KarnatakaDistrictLabels revealPhase={districtLabelPhase} />
+      <KarnatakaGlow intensity={karnatakaGlowPhase} />
+      <ReportIndicators density={reportIndicatorPhase} />
+      <StarField />
+      <IndiaFill fade={nationalTransitionPhase} />
       <SunDisk fade={skyFade} />
       <SunriseSky fade={skyFade} />
       <ContactShadows position={[0, -0.05, 0]} opacity={0.4 * cityOpacity} scale={40} blur={2.5} far={10} />

@@ -20,7 +20,7 @@ export function pointInPolygon(px: number, pz: number, polygon: [number, number]
   return inside;
 }
 
-const INDIA_OUTLINE_RAW: [number, number][] = [
+export const INDIA_OUTLINE_RAW: [number, number][] = [
   [0.0, 10.0], [-0.3, 9.8], [-0.8, 9.3], [-1.3, 8.7], [-1.8, 8.2],
   [-2.2, 7.8], [-2.8, 7.2], [-3.2, 6.8], [-3.7, 6.2], [-4.0, 5.6],
   [-4.5, 5.0], [-5.0, 4.3], [-5.5, 3.6], [-5.8, 3.0], [-6.2, 2.3],

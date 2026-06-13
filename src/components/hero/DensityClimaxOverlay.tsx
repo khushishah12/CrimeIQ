@@ -52,10 +52,10 @@ export default function DensityClimaxOverlay({ phase = 0 }: { phase?: number }) 
                   backgroundSize: "200% 100%",
                 }}
               >
-                Every report
+                Thousands of reports
               </span>
               <br />
-              <span className="text-white/90">has a location.</span>
+              <span className="text-white/90">are filed across the state.</span>
             </motion.h2>
 
             <motion.div
@@ -81,8 +81,8 @@ export default function DensityClimaxOverlay({ phase = 0 }: { phase?: number }) 
               }}
               transition={{ duration: 1, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
-              Every incident, every call, every data point is pinned to a precise
-              location. The city is no longer just seen — it is understood.
+              Every incident, every call, every data point — pinned to a precise
+              location across Karnataka. The state is no longer just seen — it is understood.
             </motion.p>
           </div>
         </motion.div>

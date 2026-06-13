@@ -3,7 +3,7 @@
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { generateMapPositions } from "./IndiaMapData";
+import { generateMapPositions, pointInPolygon, STATE_BOUNDARIES } from "./IndiaMapData";
 
 const DOT_COUNT = 3000;
 const CITY_SIZE = 7;
@@ -68,9 +68,11 @@ function generateCityPositions(): Float32Array {
 export default function ReportDataDots({
   density = 0,
   morphPhase = 0,
+  karnatakaBoost = 0,
 }: {
   density: number;
   morphPhase?: number;
+  karnatakaBoost?: number;
 }) {
   const pointsRef = useRef<THREE.Points>(null);
   const morphTime = useRef(0);
@@ -159,22 +161,104 @@ export default function ReportDataDots({
     }
   });
 
+  const karnatakaPolygon = useMemo(() => {
+    const ks = STATE_BOUNDARIES.find((s) => s.label === "Karnataka");
+    return ks ? ks.points : [];
+  }, []);
+
+  const boostPositions = useMemo(() => {
+    const pos = new Float32Array(200 * 3);
+    if (karnatakaPolygon.length === 0) return pos;
+    for (let i = 0; i < 200; i++) {
+      const i3 = i * 3;
+      const px = -2.5 + Math.random() * 2.5;
+      const pz = -5.5 + Math.random() * 2.5;
+      if (pointInPolygon(px, pz, karnatakaPolygon)) {
+        pos[i3] = px * 1.4;
+        pos[i3 + 1] = 0.3;
+        pos[i3 + 2] = pz * 1.4;
+      } else {
+        pos[i3] = 0;
+        pos[i3 + 1] = -10;
+        pos[i3 + 2] = 0;
+      }
+    }
+    return pos;
+  }, [karnatakaPolygon]);
+
+  const boostColors = useMemo(() => {
+    const col = new Float32Array(200 * 3);
+    for (let i = 0; i < 200; i++) {
+      const i3 = i * 3;
+      col[i3] = 0.3 + Math.random() * 0.4;
+      col[i3 + 1] = 0.8 + Math.random() * 0.2;
+      col[i3 + 2] = 1.0;
+    }
+    return col;
+  }, []);
+
+  const boostSizes = useMemo(() => {
+    const siz = new Float32Array(200);
+    for (let i = 0; i < 200; i++) siz[i] = 0.08 + Math.random() * 0.12;
+    return siz;
+  }, []);
+
+  const boostRef = useRef<THREE.Points>(null);
+
+  useFrame(({ clock }) => {
+    const bpts = boostRef.current;
+    if (!bpts) return;
+    const bmat = bpts.material as THREE.PointsMaterial;
+    const boostVis = Math.max(0, Math.min(1, (karnatakaBoost - 0.2) / 0.6));
+    bmat.opacity = boostVis * 0.9;
+
+    const bgeo = bpts.geometry;
+    const bsiz = bgeo.attributes.size;
+    if (bsiz) {
+      const arr = bsiz.array as Float32Array;
+      const t = clock.getElapsedTime();
+      for (let i = 0; i < 200; i++) {
+        const pulse = Math.sin(t * 0.8 + i * 0.3) * 0.4 + 0.6;
+        arr[i] = boostSizes[i] * pulse * boostVis;
+      }
+      bsiz.needsUpdate = true;
+    }
+  });
+
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[cityPositions, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-        <bufferAttribute attach="attributes-size" args={[sizes, 1]} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.08}
-        transparent
-        opacity={0}
-        blending={THREE.AdditiveBlending}
-        depthWrite={false}
-        vertexColors
-        sizeAttenuation
-      />
-    </points>
+    <group>
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[cityPositions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+          <bufferAttribute attach="attributes-size" args={[sizes, 1]} />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.08}
+          transparent
+          opacity={0}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          vertexColors
+          sizeAttenuation
+        />
+      </points>
+      <points ref={boostRef}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[boostPositions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[boostColors, 3]} />
+          <bufferAttribute attach="attributes-size" args={[boostSizes, 1]} />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.1}
+          transparent
+          opacity={0}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          vertexColors
+          sizeAttenuation
+        />
+      </points>
+    </group>
   );
 }

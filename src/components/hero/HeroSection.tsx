@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { motion } from "framer-motion";
 import Navbar from "../ui/Navbar";
@@ -10,15 +10,21 @@ import NewspaperOverlay from "./NewspaperOverlay";
 import NotificationCards from "./NotificationCards";
 import DensityClimaxOverlay from "./DensityClimaxOverlay";
 import NationalTransitionOverlay from "./NationalTransitionOverlay";
+import DistrictConnectionLines from "./DistrictConnectionLines";
+import dynamic from "next/dynamic";
+
+const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false });
 
 export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: number }) {
   const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.20));
   const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
   const notifPhase = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.23));
+  const connectionPhase = Math.max(0, Math.min(1, (scrollProgress - 0.60) / 0.18));
   const headlinePhase = Math.max(0, Math.min(1, (scrollProgress - 0.68) / 0.17));
   const densityPhase = Math.max(0, Math.min(1, (scrollProgress - 0.70) / 0.22));
   const climaxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.85) / 0.10));
   const nationalPhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.12));
+  const leafletPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.20));
   const headline1Phase = Math.max(0, Math.min(1, (scrollProgress - 0.94) / 0.06));
   const headline2Phase = Math.max(0, Math.min(1, (scrollProgress - 0.97) / 0.05));
   const uiOpacity = Math.max(0, Math.min(1, 1 - (scrollProgress - 0.1) / 0.3));
@@ -93,6 +99,8 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
 
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <NotificationCards phase={notifPhase} />
+      <DistrictConnectionLines phase={connectionPhase} />
+      <LeafletMap phase={leafletPhase} />
 
       <div className="fixed inset-0 z-20 pointer-events-none flex items-center justify-center">
         <motion.div
