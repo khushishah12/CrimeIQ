@@ -8,15 +8,20 @@ import ScrollIndicator from "../ui/ScrollIndicator";
 import HeroCanvas from "./HeroCanvas";
 import NewspaperOverlay from "./NewspaperOverlay";
 import NotificationCards from "./NotificationCards";
+import DensityClimaxOverlay from "./DensityClimaxOverlay";
+import NationalTransitionOverlay from "./NationalTransitionOverlay";
 
 export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: number }) {
   const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.20));
   const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
   const notifPhase = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.23));
   const headlinePhase = Math.max(0, Math.min(1, (scrollProgress - 0.68) / 0.17));
+  const densityPhase = Math.max(0, Math.min(1, (scrollProgress - 0.70) / 0.22));
+  const climaxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.85) / 0.10));
+  const nationalPhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.12));
+  const headline1Phase = Math.max(0, Math.min(1, (scrollProgress - 0.94) / 0.06));
+  const headline2Phase = Math.max(0, Math.min(1, (scrollProgress - 0.97) / 0.05));
   const uiOpacity = Math.max(0, Math.min(1, 1 - (scrollProgress - 0.1) / 0.3));
-
-  const overlayOpacity = Math.max(0, 1 - dissolveOverlayPhase * 1.2);
 
   return (
     <>
@@ -25,10 +30,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
 
         <GridOverlay />
 
-        <motion.div
-          animate={{ opacity: uiOpacity }}
-          transition={{ duration: 0.3 }}
-        >
+        <motion.div animate={{ opacity: uiOpacity }} transition={{ duration: 0.3 }}>
           <Navbar />
           <StatusIndicators />
           <ScrollIndicator />
@@ -42,13 +44,8 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
               transition={{ duration: 1.2, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="mb-4"
             >
-              <span
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-[rgba(255,255,255,0.5)] border border-[rgba(255,255,255,0.06)]"
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  backdropFilter: "blur(12px)",
-                }}
-              >
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase text-[rgba(255,255,255,0.5)] border border-[rgba(255,255,255,0.06)]"
+                style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(12px)" }}>
                 <span className="w-1.5 h-1.5 rounded-full bg-[#ff7a45] animate-pulse" />
                 Karnataka State Police · Crime Intelligence
               </span>
@@ -57,11 +54,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
             <motion.h1
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: uiOpacity, y: uiOpacity === 0 ? -20 : 0 }}
-              transition={{
-                duration: 1.4,
-                delay: 1.2,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              transition={{ duration: 1.4, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
               className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-6"
             >
               <span className="text-gradient-warm">Every district</span>
@@ -72,11 +65,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: Math.max(0, uiOpacity - 0.3), y: uiOpacity < 0.3 ? -10 : 0 }}
-              transition={{
-                duration: 1.2,
-                delay: 1.8,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              transition={{ duration: 1.2, delay: 1.8, ease: [0.16, 1, 0.3, 1] }}
               className="text-base sm:text-lg md:text-xl text-[rgba(255,255,255,0.4)] max-w-2xl mx-auto leading-relaxed font-light"
             >
               Across 30 districts, millions of daily incidents generate data, signals, and patterns
@@ -86,24 +75,15 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: Math.max(0, uiOpacity - 0.5) }}
-              transition={{
-                duration: 0.8,
-                delay: 2.4,
-                ease: [0.16, 1, 0.3, 1],
-              }}
+              transition={{ duration: 0.8, delay: 2.4, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10"
             >
               <button className="group relative px-8 py-3.5 rounded-full bg-white text-[#0a0a0f] font-medium text-sm transition-all duration-500 hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(255,255,255,0.15)] overflow-hidden">
                 <span className="relative z-10">Explore the platform</span>
                 <div className="absolute inset-0 bg-gradient-to-r from-white via-[#ffd700] to-white opacity-0 group-hover:opacity-20 transition-opacity duration-500 -translate-x-full group-hover:translate-x-full" />
               </button>
-              <button
-                className="px-8 py-3.5 rounded-full text-sm font-medium text-[rgba(255,255,255,0.5)] hover:text-white transition-all duration-300 border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.2)]"
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  backdropFilter: "blur(12px)",
-                }}
-              >
+              <button className="px-8 py-3.5 rounded-full text-sm font-medium text-[rgba(255,255,255,0.5)] hover:text-white transition-all duration-300 border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.2)]"
+                style={{ background: "rgba(255,255,255,0.03)", backdropFilter: "blur(12px)" }}>
                 Watch the film
               </button>
             </motion.div>
@@ -111,24 +91,20 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
         </div>
       </section>
 
-      <NewspaperOverlay
-        phase={overlayPhase}
-        dissolvePhase={dissolveOverlayPhase}
-      />
-
+      <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <NotificationCards phase={notifPhase} />
 
       <div className="fixed inset-0 z-20 pointer-events-none flex items-center justify-center">
         <motion.div
           className="text-center max-w-3xl px-6"
           initial={{ opacity: 0 }}
-          animate={{ opacity: headlinePhase }}
+          animate={{ opacity: headlinePhase * (1 - densityPhase * 1.2) }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
           <motion.h2
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6"
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: headlinePhase, y: headlinePhase > 0 ? 0 : 30 }}
+            animate={{ opacity: headlinePhase * (1 - densityPhase * 1.2), y: headlinePhase > 0 ? 0 : 30 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           >
             <span className="text-gradient-warm">Every day, thousands</span>
@@ -139,7 +115,10 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
           <motion.p
             className="text-base sm:text-lg md:text-xl text-[rgba(255,255,255,0.35)] max-w-xl mx-auto leading-relaxed font-light"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: Math.max(0, headlinePhase - 0.3), y: headlinePhase > 0.3 ? 0 : 20 }}
+            animate={{
+              opacity: Math.max(0, (headlinePhase - 0.3) * (1 - densityPhase * 1.5)),
+              y: headlinePhase > 0.3 ? 0 : 20,
+            }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           >
             From citizen requests to patrol dispatches, information moves
@@ -147,6 +126,9 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
           </motion.p>
         </motion.div>
       </div>
+
+      <DensityClimaxOverlay phase={climaxPhase} />
+      <NationalTransitionOverlay headline1Phase={headline1Phase} headline2Phase={headline2Phase} />
     </>
   );
 }

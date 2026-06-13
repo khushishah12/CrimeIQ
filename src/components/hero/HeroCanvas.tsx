@@ -13,14 +13,16 @@ const CityScene = dynamic(
   { ssr: false }
 );
 
-const Effects = dynamic(
+const SceneEffects = dynamic(
   () => import("./SceneEffects"),
   { ssr: false }
 );
 
 export default function HeroCanvas({ scrollProgress = 0 }: { scrollProgress: number }) {
   const dissolvePhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
-  const dofAmount = Math.max(0, Math.min(1, (dissolvePhase - 0.2) / 0.6));
+  const densityPhase = Math.max(0, Math.min(1, (scrollProgress - 0.70) / 0.22));
+  const nationalPhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.12));
+  const bloomIntensity = Math.max(0, densityPhase * 1.5) * (1 - nationalPhase * 0.5);
 
   return (
     <div className="fixed inset-0 z-0">
@@ -38,7 +40,7 @@ export default function HeroCanvas({ scrollProgress = 0 }: { scrollProgress: num
       >
         <Suspense fallback={null}>
           <CityScene scrollProgress={scrollProgress} />
-          <Effects dofAmount={dofAmount} />
+          <SceneEffects bloomIntensity={bloomIntensity} />
         </Suspense>
       </Canvas>
     </div>

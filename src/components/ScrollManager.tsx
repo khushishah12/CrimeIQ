@@ -36,7 +36,7 @@ export default function ScrollManager({ onProgress, children }: ScrollManagerPro
   return (
     <>
       {children}
-      <div ref={sentinelRef} className="h-[450vh] pointer-events-none" />
+      <div ref={sentinelRef} className="h-[1200vh] pointer-events-none" />
     </>
   );
 }

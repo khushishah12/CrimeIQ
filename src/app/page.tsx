@@ -17,7 +17,7 @@ export default function Home() {
       <ScrollManager onProgress={handleProgress}>
         <HeroSection scrollProgress={scrollProgress} />
       </ScrollManager>
-      <NextSection visible={scrollProgress > 0.88} />
+      <NextSection visible={scrollProgress > 0.96} />
     </main>
   );
 }
