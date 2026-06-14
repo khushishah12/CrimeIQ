@@ -445,22 +445,22 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
   const dataFlowActive = scrollProgress > 0.5;
   const densityPhase = Math.max(0, Math.min(1, (scrollProgress - 0.70) / 0.22));
 
-  const nationalTransitionPhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.12));
+  const nationalTransitionPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.14));
   const cityDissolvePhase = Math.max(0, Math.min(1, (nationalTransitionPhase - 0.05) / 0.45));
-  const morphPhase = Math.max(0, Math.min(1, (scrollProgress - 0.91) / 0.10));
-  const scanWavePhase = Math.max(0, Math.min(1, (scrollProgress - 0.89) / 0.08));
-  const stateBoundaryPhase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.07));
+  const morphPhase = Math.max(0, Math.min(1, (scrollProgress - 0.80) / 0.15));
+  const scanWavePhase = Math.max(0, Math.min(1, (scrollProgress - 0.82) / 0.10));
+  const stateBoundaryPhase = Math.max(0, Math.min(1, (scrollProgress - 0.84) / 0.08));
   const descentPhase = Math.max(0, Math.min(1, (scrollProgress - 0.98) / 0.02));
 
   const cityOpacity = Math.max(0, 1 - cityDissolvePhase * 1.2);
   const skyFade = Math.max(0, Math.min(1, (nationalTransitionPhase - 0.1) / 0.6));
 
-  const karnatakaDivePhase = Math.max(0, Math.min(1, (scrollProgress - 0.92) / 0.05));
-  const districtDrawPhase = Math.max(0, Math.min(1, (scrollProgress - 0.94) / 0.04));
-  const karnatakaGlowPhase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.05));
-  const districtLabelPhase = Math.max(0, Math.min(1, (scrollProgress - 0.95) / 0.03));
-  const reportIndicatorPhase = Math.max(0, Math.min(1, (scrollProgress - 0.96) / 0.03));
-  const dataStreamPhase = Math.max(0, Math.min(1, (scrollProgress - 0.92) / 0.06));
+  const karnatakaDivePhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.07));
+  const districtDrawPhase = Math.max(0, Math.min(1, (scrollProgress - 0.92) / 0.05));
+  const karnatakaGlowPhase = Math.max(0, Math.min(1, (scrollProgress - 0.91) / 0.06));
+  const districtLabelPhase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.04));
+  const reportIndicatorPhase = Math.max(0, Math.min(1, (scrollProgress - 0.94) / 0.04));
+  const dataStreamPhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.08));
   const nonKarnatakaFade = Math.max(0, Math.min(1, 1 - (karnatakaDivePhase - 0.2) * 1.5));
   const hoveredState = useRef(-1);
 
