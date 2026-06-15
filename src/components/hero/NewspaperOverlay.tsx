@@ -43,11 +43,11 @@ function InkStains() {
           key={s.id}
           className="absolute rounded-full pointer-events-none"
           style={{
-            left: `${s.x}%`,
-            top: `${s.y}%`,
-            width: s.size,
-            height: s.size,
-            background: `radial-gradient(circle, rgba(80,65,50,${s.alpha}) 0%, transparent 70%)`,
+            left: `${s.x.toFixed(3)}%`,
+            top: `${s.y.toFixed(3)}%`,
+            width: `${s.size.toFixed(1)}px`,
+            height: `${s.size.toFixed(1)}px`,
+            background: `radial-gradient(circle, rgba(80,65,50,${s.alpha.toFixed(4)}) 0%, transparent 70%)`,
           }}
         />
       ))}
@@ -76,11 +76,11 @@ function DataDots({ seed, count, r, g, b }: { seed: number; count: number; r: [n
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="absolute rounded-full" style={{
-          left: `${detRange(seed + i * 3 + 1, 0, 100)}%`,
-          top: `${detRange(seed + i * 7 + 2, 0, 100)}%`,
-          width: detRange(seed + i * 5 + 3, 1, 4),
-          height: detRange(seed + i * 11 + 4, 1, 4),
-          background: `rgba(${detRange(seed + i * 13 + 5, r[0], r[1])},${detRange(seed + i * 17 + 6, g[0], g[1])},${detRange(seed + i * 19 + 7, b[0], b[1])},${detRange(seed + i * 23 + 8, 0.15, 0.45)})`,
+          left: `${detRange(seed + i * 3 + 1, 0, 100).toFixed(3)}%`,
+          top: `${detRange(seed + i * 7 + 2, 0, 100).toFixed(3)}%`,
+          width: `${detRange(seed + i * 5 + 3, 1, 4).toFixed(1)}px`,
+          height: `${detRange(seed + i * 11 + 4, 1, 4).toFixed(1)}px`,
+          background: `rgba(${Math.round(detRange(seed + i * 13 + 5, r[0], r[1]))},${Math.round(detRange(seed + i * 17 + 6, g[0], g[1]))},${Math.round(detRange(seed + i * 19 + 7, b[0], b[1]))},${detRange(seed + i * 23 + 8, 0.15, 0.45).toFixed(3)})`,
         }} />
       ))}
     </>

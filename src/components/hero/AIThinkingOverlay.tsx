@@ -99,7 +99,7 @@ export default function AIThinkingOverlay({ active }: { active: boolean }) {
             <motion.p
               className="text-lg sm:text-xl font-mono mt-3"
               style={{ color: "rgba(255,255,255,0.15)" }}
-              key={Math.floor(count / 100)}
+              key={"c-" + Math.floor(count / 100)}
             >
               {count.toLocaleString()}
               <span className="text-[10px] ml-1" style={{ color: "rgba(255,255,255,0.05)" }}>data points</span>

@@ -425,7 +425,7 @@ export default function LeafletMap({ phase = 0, vizPhase = 0, cinemaPhase = 0, h
         </div>
       )}
 
-      {legendOpacity > 0 && (
+      {legendOpacity > 0 && !hidden && (
         <div
           className="fixed z-30 pointer-events-none"
           style={{ bottom: 32, right: 32, opacity: legendOpacity, transition: "opacity 0.5s ease" }}

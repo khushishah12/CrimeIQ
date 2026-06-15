@@ -158,15 +158,15 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
 
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <ChallengeOverlay phase={challengePhase} dissolve={challengeDissolve} />
-      <NarrativeLine phase={narrCityPhase} text="Karnataka. 30 districts. Millions of people. Every movement leaves a trace." />
-      <NarrativeLine phase={narrTracePhase} text="Every crime generates data — FIRs, CCTV footage, call records, witness accounts. The trail is always there." />
-      <NarrativeLine phase={narrPaperPhase} text="The headlines capture the event. But the real story hides in the evidence that connects them all." />
+      <NarrativeLine phase={narrCityPhase} text="Karnataka — 30 districts, millions of people. Every movement leaves a trace." />
+      <NarrativeLine phase={narrTracePhase} text="Every crime generates data: FIRs, CCTV footage, call records, witness accounts. The trail is always there." />
+      <NarrativeLine phase={narrPaperPhase} text="Newspapers capture the headlines. But the real story hides in the connections between them." />
       <NarrativeLine phase={narrChaosPhase} text="A single case is a story. A thousand cases are a pattern waiting to be uncovered." />
       <NarrativeLine phase={narr1Phase} text="Beneath the headlines, a deeper truth: volume without insight is just noise." />
-      <NarrativeLine phase={narr2Phase} text="The data is alive. Watch it flow." />
-      <NarrativeLine phase={narr3Phase} text="Every incident is a signal waiting to be decoded." />
-      <NarrativeLine phase={narr4Phase} text="Now watch as India zooms into focus — because the answer is in the details." />
-      <NarrativeLine phase={narr5Phase} text="Crime doesn't happen in a vacuum. The variables tell us nothing — so what does?" />
+      <NarrativeLine phase={narr2Phase} text="Watch the data flow — every dot, every signal tells a story." />
+      <NarrativeLine phase={narr3Phase} text="Every incident is a signal. Every signal wants to be decoded." />
+      <NarrativeLine phase={narr4Phase} text="Karnataka zooms into focus — because the answer is in the details." />
+      <NarrativeLine phase={narr5Phase} text="Crime never happens in a vacuum. The connections are hidden — but they exist." />
       <DataParadox phase={paradoxPhase} dissolve={paradoxDissolve} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />

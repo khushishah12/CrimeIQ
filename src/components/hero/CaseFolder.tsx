@@ -388,32 +388,33 @@ export default function CaseFolder({ incidentIndex = 0, onClose }: { incidentInd
       </div>
 
       {/* Narrative overlay — right side */}
-      <div className="fixed z-50 pointer-events-none" style={{ right: "6%", top: "50%", transform: "translateY(-50%)", maxWidth: 280 }}>
+      <div className="fixed z-50 pointer-events-none" style={{ right: "5%", top: "50%", transform: "translateY(-50%)", maxWidth: 320 }}>
         <motion.div
-          className="rounded-lg text-left px-4 py-3"
+          className="rounded-lg text-left px-5 py-3.5"
           style={{
-            color: "rgba(255,255,255,0.3)",
+            color: "rgba(255,255,255,0.55)",
             fontFamily: "Georgia, serif",
             fontStyle: "italic",
             textShadow: "0 2px 16px rgba(0,0,0,0.8)",
-            fontSize: "clamp(9px, 1vw, 13px)",
-            lineHeight: 1.6,
-            background: "rgba(0,0,0,0.3)",
-            backdropFilter: "blur(6px)",
-            WebkitBackdropFilter: "blur(6px)",
-            border: "1px solid rgba(255,255,255,0.03)",
-            borderLeft: "2px solid rgba(255,215,0,0.12)",
+            fontSize: "clamp(11px, 1.3vw, 15px)",
+            lineHeight: 1.7,
+            background: "rgba(15,23,42,0.75)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            border: "1px solid rgba(255,215,0,0.08)",
+            borderLeft: "3px solid rgba(255,215,0,0.25)",
+            boxShadow: "0 4px 32px rgba(0,0,0,0.4), 0 0 20px rgba(255,215,0,0.03)",
           }}
           key={page < 2 ? "early" : page < total - 2 ? "mid" : "late"}
-          initial={{ opacity: 0, x: 8 }}
+          initial={{ opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4 }}
         >
           {page < 2
-            ? "Every case file tells a story. But no single file tells the whole truth."
+            ? "Every case file tells a story. But no single folder holds the whole truth."
             : page < total - 2
-            ? "Details accumulate. Patterns begin to whisper as the pages turn."
-            : "The final records hold the clues that tie everything together."}
+            ? "Details accumulate. Patterns begin to whisper as you turn each page."
+            : "The last records hold the clues — the ones that tie everything together."}
         </motion.div>
       </div>
 

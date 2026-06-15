@@ -10,17 +10,25 @@ const FOLDER_COLORS = [
 
 const STICKY_COLORS = ["#ffd700", "#ff6b6b", "#4fc3f7", "#81c784", "#ff8a65"];
 
+function det(seed: number): number {
+  const x = Math.sin(seed + 1) * 10000;
+  return x - Math.floor(x);
+}
+function detRange(seed: number, min: number, max: number): number {
+  return min + det(seed) * (max - min);
+}
+
 function randomFolders(n: number) {
   const folders: { x: number; y: number; rot: number; color: string; scale: number; open: boolean; stamp: boolean }[] = [];
   for (let i = 0; i < n; i++) {
     folders.push({
-      x: -40 + Math.random() * 80,
-      y: -40 + Math.random() * 80,
-      rot: -8 + Math.random() * 16,
+      x: detRange(i * 7 + 13, -40, 40),
+      y: detRange(i * 11 + 17, -40, 40),
+      rot: detRange(i * 13 + 19, -8, 8),
       color: FOLDER_COLORS[i % FOLDER_COLORS.length],
-      scale: 0.6 + Math.random() * 0.5,
-      open: Math.random() > 0.6,
-      stamp: Math.random() > 0.55,
+      scale: detRange(i * 17 + 23, 0.6, 1.1),
+      open: detRange(i * 19 + 29, 0, 1) > 0.6,
+      stamp: detRange(i * 23 + 31, 0, 1) > 0.55,
     });
   }
   return folders;
@@ -431,45 +439,46 @@ export default function EvidenceRoom({ onClose }: { onClose?: () => void }) {
         {Array.from({ length: 40 }).map((_, i) => (
           <div key={i} className="dust-particle" style={{
             position: "absolute",
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            width: `${1 + Math.random() * 2}px`,
-            height: `${1 + Math.random() * 2}px`,
+            left: `${detRange(i * 37 + 1, 0, 100).toFixed(2)}%`,
+            top: `${detRange(i * 41 + 3, 0, 100).toFixed(2)}%`,
+            width: `${(1 + detRange(i * 43 + 5, 0, 2)).toFixed(1)}px`,
+            height: `${(1 + detRange(i * 47 + 7, 0, 2)).toFixed(1)}px`,
             borderRadius: "50%",
-            background: `rgba(255,200,100,${0.02 + Math.random() * 0.05})`,
-            animation: `dust-drift ${6 + Math.random() * 10}s ease-in-out infinite`,
-            animationDelay: `${Math.random() * 8}s`,
+            background: `rgba(255,200,100,${(0.02 + detRange(i * 53 + 9, 0, 0.05)).toFixed(4)})`,
+            animation: `dust-drift ${(6 + detRange(i * 59 + 11, 0, 10)).toFixed(1)}s ease-in-out infinite`,
+            animationDelay: `${detRange(i * 61 + 13, 0, 8).toFixed(2)}s`,
           }} />
         ))}
       </div>
 
       {/* Narrative overlay — right side, changes with scroll */}
-      <div className="fixed z-50 pointer-events-none" style={{ right: "6%", top: "50%", transform: "translateY(-50%)", maxWidth: 280, opacity: Math.min(1, 0.8 + scrollP * 0.2), transition: "opacity 0.3s ease" }}>
+      <div className="fixed z-50 pointer-events-none" style={{ right: "5%", top: "50%", transform: "translateY(-50%)", maxWidth: 320, opacity: Math.min(1, 0.7 + scrollP * 0.3), transition: "opacity 0.3s ease" }}>
         <motion.div
-          className="rounded-lg text-left px-4 py-3"
+          className="rounded-lg text-left px-5 py-3.5"
           style={{
-            color: "rgba(255,255,255,0.3)",
+            color: "rgba(255,255,255,0.55)",
             fontFamily: "Georgia, serif",
             fontStyle: "italic",
             textShadow: "0 2px 16px rgba(0,0,0,0.8)",
-            fontSize: "clamp(9px, 1vw, 13px)",
-            lineHeight: 1.6,
-            background: "rgba(0,0,0,0.3)",
-            backdropFilter: "blur(6px)",
-            WebkitBackdropFilter: "blur(6px)",
-            border: "1px solid rgba(255,255,255,0.03)",
-            borderLeft: "2px solid rgba(255,200,100,0.12)",
+            fontSize: "clamp(11px, 1.3vw, 15px)",
+            lineHeight: 1.7,
+            background: "rgba(15,23,42,0.75)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            border: "1px solid rgba(255,200,100,0.08)",
+            borderLeft: "3px solid rgba(255,200,100,0.25)",
+            boxShadow: "0 4px 32px rgba(0,0,0,0.4), 0 0 20px rgba(255,200,100,0.03)",
           }}
           key={scrollP < 0.3 ? "start" : scrollP < 0.6 ? "middle" : "end"}
-          initial={{ opacity: 0, x: 8 }}
+          initial={{ opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4 }}
         >
           {scrollP < 0.3
             ? "A single case file is just one piece of a much larger puzzle."
             : scrollP < 0.6
-            ? "Hundreds of case files, each hiding a thread that connects to another."
-            : "The connections are invisible to the naked eye. But the data knows."}
+            ? "Hundreds of case files — each one hiding a thread that leads to another."
+            : "The connections are invisible to the naked eye. But the data sees them."}
         </motion.div>
       </div>
 

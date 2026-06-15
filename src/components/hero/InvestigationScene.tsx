@@ -1013,25 +1013,26 @@ export default function InvestigationScene({
           {/* ============ NARRATIVE OVERLAY (phase-guided text, right side) ============ */}
           <motion.div
             className="fixed z-40 pointer-events-none"
-            style={{ right: "6%", top: "50%", transform: "translateY(-50%)", maxWidth: 280 }}
+            style={{ right: "5%", top: "50%", transform: "translateY(-50%)", maxWidth: 320 }}
             animate={{
               opacity: Math.min(0.9, (tPhase + zPhase + fPhase + pPhase) * 0.8),
             }}
           >
             <motion.div
-              className="rounded-lg text-left px-4 py-3"
+              className="rounded-lg text-left px-5 py-3.5"
               style={{
-                color: "rgba(255,255,255,0.3)",
+                color: "rgba(255,255,255,0.55)",
                 fontFamily: "Georgia, serif",
                 fontStyle: "italic",
                 textShadow: "0 2px 16px rgba(0,0,0,0.8)",
-                fontSize: "clamp(9px, 1vw, 13px)",
-                lineHeight: 1.6,
-                background: "rgba(0,0,0,0.3)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
-                border: "1px solid rgba(255,255,255,0.03)",
-                borderLeft: "2px solid rgba(74,239,255,0.12)",
+                fontSize: "clamp(11px, 1.3vw, 15px)",
+                lineHeight: 1.7,
+                background: "rgba(15,23,42,0.75)",
+                backdropFilter: "blur(10px)",
+                WebkitBackdropFilter: "blur(10px)",
+                border: "1px solid rgba(74,239,255,0.08)",
+                borderLeft: "3px solid rgba(74,239,255,0.25)",
+                boxShadow: "0 4px 32px rgba(0,0,0,0.4), 0 0 20px rgba(74,239,255,0.03)",
               }}
               key={
                 tPhase > 0.5 ? "table" :
@@ -1040,15 +1041,15 @@ export default function InvestigationScene({
                 pPhase > 0.5 && cPhase < 0.5 ? "pattern" :
                 "conclusion"
               }
-              initial={{ opacity: 0, x: 8 }}
+              initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
             >
               {tPhase > 0.5 && zPhase < 0.3 ? "The investigation desk — where every case begins its journey." :
-               zPhase > 0.3 && fPhase < 0.3 ? "Some files demand a closer look. Behind every label is a story." :
-               fPhase > 0.3 && pPhase < 0.3 ? "Documents scatter like thoughts, searching for a connection." :
-               pPhase > 0.3 && cPhase < 0.5 ? "Patterns don't reveal themselves. They must be found." :
-               "Intelligence surfaces. The full picture comes into view."}
+               zPhase > 0.3 && fPhase < 0.3 ? "Some files demand a closer look. Behind every label lies a story." :
+               fPhase > 0.3 && pPhase < 0.3 ? "Documents scatter like thoughts, searching for a hidden connection." :
+               pPhase > 0.3 && cPhase < 0.5 ? "Patterns don't reveal themselves. They have to be found." :
+               "Intelligence surfaces. The full picture finally comes into view."}
             </motion.div>
           </motion.div>
         </motion.div>
