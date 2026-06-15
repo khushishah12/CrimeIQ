@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { motion } from "framer-motion";
+import { useState } from "react";
 import Navbar from "../ui/Navbar";
 import StatusIndicators from "../ui/StatusIndicators";
 import GridOverlay from "../ui/GridOverlay";
@@ -14,11 +15,15 @@ import DistrictConnectionLines from "./DistrictConnectionLines";
 import KarnatakaTypewriter from "./KarnatakaTypewriter";
 import DataPanel from "./DataPanel";
 import HeatParticles from "./HeatParticles";
+import CaseInvestigation from "./CaseInvestigation";
+import CaseFolder from "./CaseFolder";
 import dynamic from "next/dynamic";
 
 const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false });
 
 export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: number }) {
+  const [selectedIncident, setSelectedIncident] = useState<number | null>(null);
+  const folderOpen = selectedIncident !== null;
   const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.20));
   const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
   const notifPhase = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.23));
@@ -28,7 +33,8 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   const leafletPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.22));
   const ktPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.13));
   const ktFade = Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.05));
-  const vizPhase = Math.max(0, Math.min(1, (scrollProgress - 0.905) / 0.095));
+  const vizPhase = Math.max(0, Math.min(1, (scrollProgress - 0.905) / 0.045));
+  const cinemaPhase = Math.max(0, Math.min(1, (scrollProgress - 0.95) / 0.05));
   const nationalPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.14));
   const headline1Phase = Math.max(0, Math.min(1, (scrollProgress - 0.82) / 0.06));
   const climaxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.10));
@@ -106,12 +112,17 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />
-      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} />
+      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen} onIncidentClick={(i) => setSelectedIncident(i)} />
       <div style={{ opacity: Math.max(0, 1 - ktFade), transition: "opacity 0.1s linear" }}>
         <KarnatakaTypewriter phase={ktPhase} />
       </div>
       <DataPanel phase={vizPhase} />
       <HeatParticles phase={vizPhase} />
+      {folderOpen ? (
+        <CaseFolder incidentIndex={selectedIncident} onClose={() => setSelectedIncident(null)} />
+      ) : (
+        <CaseInvestigation phase={cinemaPhase} />
+      )}
 
       <div className="fixed inset-0 z-20 pointer-events-none flex items-center justify-center">
         <motion.div

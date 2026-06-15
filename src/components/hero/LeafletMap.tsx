@@ -134,7 +134,7 @@ function generateVizMarkers(): { lat: number; lng: number; type: string; color: 
 
 const VIZ_MARKERS = generateVizMarkers();
 
-export default function LeafletMap({ phase = 0, vizPhase = 0 }: { phase?: number; vizPhase?: number }) {
+export default function LeafletMap({ phase = 0, vizPhase = 0, cinemaPhase = 0, hidden = false, onIncidentClick }: { phase?: number; vizPhase?: number; cinemaPhase?: number; hidden?: boolean; onIncidentClick?: (index: number) => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const polygonRef = useRef<L.Polygon | null>(null);
@@ -209,17 +209,34 @@ export default function LeafletMap({ phase = 0, vizPhase = 0 }: { phase?: number
     overlay.innerHTML = "";
     const frag = document.createDocumentFragment();
 
-    INCIDENTS.forEach((inc) => {
+    INCIDENTS.forEach((inc, i) => {
       const pt = point(inc.lat, inc.lng);
       const color = TYPE_COLORS[inc.type];
       const el = document.createElement("div");
-      el.style.cssText = `position:fixed;left:${ox + pt.x}px;top:${oy + pt.y}px;width:32px;height:32px;margin:-16px 0 0 -16px;pointer-events:none;z-index:28;display:flex;align-items:center;justify-content:center;`;
-      el.innerHTML = `<div style="width:22px;height:22px;border-radius:50%;background:${color};border:2.5px solid #ffffff;box-shadow:0 0 10px ${color}aa,0 0 24px ${color}44,0 2px 8px rgba(0,0,0,0.3);"></div>`;
+      el.dataset.incidentIndex = String(i);
+      el.className = "crime-marker";
+      el.style.cssText = `position:fixed;left:${ox + pt.x}px;top:${oy + pt.y}px;width:32px;height:32px;margin:-16px 0 0 -16px;z-index:28;display:flex;align-items:center;justify-content:center;cursor:pointer;`;
+      el.innerHTML = `<div style="width:22px;height:22px;border-radius:50%;background:${color};border:2.5px solid #ffffff;box-shadow:0 0 10px ${color}aa,0 0 24px ${color}44,0 2px 8px rgba(0,0,0,0.3);transition:transform 0.2s ease,box-shadow 0.2s ease;"></div>`;
       frag.appendChild(el);
     });
 
     overlay.appendChild(frag);
   }, [phase]);
+
+  // Click delegation for crime markers
+  useEffect(() => {
+    const overlay = markersOverlayRef.current;
+    if (!overlay) return;
+    const handler = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement).closest("[data-incident-index]") as HTMLElement | null;
+      if (target) {
+        const idx = parseInt(target.dataset.incidentIndex!, 10);
+        onIncidentClick?.(idx);
+      }
+    };
+    overlay.addEventListener("click", handler);
+    return () => overlay.removeEventListener("click", handler);
+  }, [onIncidentClick]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -277,6 +294,38 @@ export default function LeafletMap({ phase = 0, vizPhase = 0 }: { phase?: number
     overlay.appendChild(frag);
   }, [vizPhase]);
 
+  const prevCinemaRef = useRef(0);
+  useEffect(() => {
+    const overlay = markersOverlayRef.current;
+    if (!overlay) return;
+    const markers = overlay.querySelectorAll("div");
+    const prev = prevCinemaRef.current;
+    const pulseActive = cinemaPhase > 0.05 && cinemaPhase < 0.5;
+    const dimActive = cinemaPhase > 0.5;
+
+    if (pulseActive && (prev <= 0.05 || prev >= 0.5)) {
+      markers.forEach((el, i) => {
+        const delay = i * 30;
+        el.style.transition = "transform 0.15s ease, box-shadow 0.15s ease";
+        el.style.transform = "scale(1.3)";
+        el.style.boxShadow = "0 0 30px rgba(255,215,0,0.8), 0 0 60px rgba(255,215,0,0.4)";
+        setTimeout(() => {
+          el.style.transform = "scale(1)";
+          el.style.boxShadow = "";
+        }, 200 + delay);
+      });
+    }
+    if (dimActive && prev <= 0.5) {
+      markers.forEach((el) => {
+        el.style.transition = "all 0.8s cubic-bezier(0.16,1,0.3,1)";
+        el.style.opacity = "0.4";
+        el.style.transform = "scale(0.7)";
+        el.style.filter = "saturate(0.5)";
+      });
+    }
+    prevCinemaRef.current = cinemaPhase;
+  }, [cinemaPhase]);
+
   const vp = Math.max(0, Math.min(1, vizPhase));
   const mapOpacity = (() => {
     const base = Math.max(0, Math.min(1, (phase - 0.1) / 0.5)) * 0.5;
@@ -304,10 +353,10 @@ export default function LeafletMap({ phase = 0, vizPhase = 0 }: { phase?: number
       <div
         ref={containerRef}
         className="fixed inset-0 pointer-events-none"
-        style={{ zIndex: 25, opacity: mapOpacity, transition: "opacity 0.4s ease" }}
+        style={{ zIndex: 25, opacity: hidden ? 0 : mapOpacity, transition: "opacity 0.6s ease" }}
       />
-      <div ref={markersOverlayRef} className="fixed inset-0 pointer-events-none" style={{ zIndex: 28, display: "none" }} />
-      <div ref={vizOverlayRef} className="fixed inset-0 pointer-events-none" style={{ zIndex: 29, display: "none" }} />
+      <div ref={markersOverlayRef} className="fixed inset-0" style={{ zIndex: 28, display: "none", opacity: hidden ? 0 : 1, transition: "opacity 0.6s ease" }} />
+      <div ref={vizOverlayRef} className="fixed inset-0 pointer-events-none" style={{ zIndex: 29, display: "none", opacity: hidden ? 0 : 1, transition: "opacity 0.6s ease" }} />
 
       {vizInfoOpacity > 0 && (
         <div
