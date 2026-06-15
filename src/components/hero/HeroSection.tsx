@@ -12,6 +12,8 @@ import DensityClimaxOverlay from "./DensityClimaxOverlay";
 import NationalTransitionOverlay from "./NationalTransitionOverlay";
 import DistrictConnectionLines from "./DistrictConnectionLines";
 import KarnatakaTypewriter from "./KarnatakaTypewriter";
+import DataPanel from "./DataPanel";
+import HeatParticles from "./HeatParticles";
 import dynamic from "next/dynamic";
 
 const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false });
@@ -24,10 +26,12 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   const headlinePhase = Math.max(0, Math.min(1, (scrollProgress - 0.68) / 0.17));
   const densityPhase = Math.max(0, Math.min(1, (scrollProgress - 0.70) / 0.22));
   const leafletPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.22));
+  const ktPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.13));
+  const ktFade = Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.05));
+  const vizPhase = Math.max(0, Math.min(1, (scrollProgress - 0.905) / 0.095));
   const nationalPhase = Math.max(0, Math.min(1, (scrollProgress - 0.78) / 0.14));
   const headline1Phase = Math.max(0, Math.min(1, (scrollProgress - 0.82) / 0.06));
   const climaxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.10));
-  const ktPhase = Math.max(0, Math.min(1, (scrollProgress - 0.88) / 0.08));
   const headline2Phase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.07));
   const uiOpacity = Math.max(0, Math.min(1, 1 - (scrollProgress - 0.1) / 0.3));
 
@@ -102,8 +106,12 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />
-      <LeafletMap phase={leafletPhase} />
-      <KarnatakaTypewriter phase={ktPhase} />
+      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} />
+      <div style={{ opacity: Math.max(0, 1 - ktFade), transition: "opacity 0.1s linear" }}>
+        <KarnatakaTypewriter phase={ktPhase} />
+      </div>
+      <DataPanel phase={vizPhase} />
+      <HeatParticles phase={vizPhase} />
 
       <div className="fixed inset-0 z-20 pointer-events-none flex items-center justify-center">
         <motion.div

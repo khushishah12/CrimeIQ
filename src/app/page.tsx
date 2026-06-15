@@ -3,7 +3,6 @@
 import { useState, useCallback } from "react";
 import HeroSection from "@/components/hero/HeroSection";
 import ScrollManager from "@/components/ScrollManager";
-import NextSection from "@/components/NextSection";
 
 export default function Home() {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -17,7 +16,6 @@ export default function Home() {
       <ScrollManager onProgress={handleProgress}>
         <HeroSection scrollProgress={scrollProgress} />
       </ScrollManager>
-      <NextSection visible={scrollProgress > 0.96} />
     </main>
   );
 }

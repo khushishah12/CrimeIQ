@@ -20,30 +20,6 @@ export default function NationalTransitionOverlay({
         animate={{ opacity: h1Opacity }}
         transition={{ duration: 0.3 }}
       >
-        <motion.h2
-          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight"
-          initial={{ opacity: 0, y: 30, filter: "blur(12px)" }}
-          animate={{
-            opacity: h1Opacity,
-            y: h1Opacity > 0 ? 0 : 30,
-            filter: h1Opacity > 0.5 ? "blur(0px)" : "blur(12px)",
-          }}
-          transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-          style={{ marginBottom: h2Opacity > 0 ? "0.5rem" : "0" }}
-        >
-          <span
-            className="bg-clip-text text-transparent"
-            style={{
-              backgroundImage:
-                "linear-gradient(135deg, #ffffff 0%, #ffd700 40%, #ff7a45 70%, #ffffff 100%)",
-              backgroundSize: "200% 100%",
-            }}
-          >
-            Every report
-          </span>
-          <br />
-          <span className="text-white/90">tells a story.</span>
-        </motion.h2>
 
         <div className="h-8" />
 
