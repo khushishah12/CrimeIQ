@@ -13,6 +13,7 @@ import AIScanWave from "./AIScanWave";
 import IndiaStateBoundaries from "./IndiaStateBoundaries";
 import DataStreams from "./DataStreams";
 import DigitalGrid from "./DigitalGrid";
+import { EnhancedBuildings, EnhancedRoads, EnhancedVehicles, UrbanDetails } from "./EnhancedCity";
 import KarnatakaDistricts from "./KarnatakaDistricts";
 import KarnatakaDistrictLabels from "./KarnatakaDistrictLabels";
 import KarnatakaGlow from "./KarnatakaGlow";
@@ -23,206 +24,11 @@ import { pointInPolygon, STATE_BOUNDARIES } from "./IndiaMapData";
 
 const CITY_SIZE = 7;
 const BLOCK_SIZE = 4;
-const ROAD_WIDTH = 0.8;
+
 const HALF = Math.floor(CITY_SIZE / 2);
 
 function random(min: number, max: number) {
   return Math.random() * (max - min) + min;
-}
-
-function createBuildingData(x: number, z: number) {
-  const height = random(1.2, 6);
-  const width = random(1.0, 2.2);
-  const depth = random(1.0, 2.2);
-  const hue = random(0.55, 0.62);
-  const saturation = random(0.15, 0.3);
-  const lightness = random(0.3, 0.48);
-  return { x, z, height, width, depth,
-    color: new THREE.Color().setHSL(hue, saturation, lightness),
-    accentColor: new THREE.Color().setHSL(hue + 0.02, saturation + 0.1, lightness + 0.15),
-    hasRooftopGarden: Math.random() > 0.75,
-    hasSpire: Math.random() > 0.7,
-    windowGlow: random(0.6, 1),
-  };
-}
-
-function Buildings({ cityOpacity = 1 }: { cityOpacity?: number }) {
-  const buildings = useMemo(() => {
-    const data = [];
-    for (let ix = -HALF; ix <= HALF; ix++) {
-      for (let iz = -HALF; iz <= HALF; iz++) {
-        const x = ix * BLOCK_SIZE;
-        const z = iz * BLOCK_SIZE;
-        if (Math.random() > 0.12) data.push(createBuildingData(x, z));
-      }
-    }
-    return data;
-  }, []);
-
-  return (
-    <group>
-      {buildings.map((b, i) => (
-        <group key={i} position={[b.x, 0, b.z]}>
-          <mesh position={[0, b.height / 2, 0]} castShadow receiveShadow>
-            <boxGeometry args={[b.width, b.height, b.depth]} />
-            <meshPhysicalMaterial
-              color={b.color}
-              metalness={0.8}
-              roughness={0.2}
-              clearcoat={0.25}
-              clearcoatRoughness={0.3}
-              envMapIntensity={1.0}
-              transparent={cityOpacity < 0.99}
-              opacity={cityOpacity}
-            />
-          </mesh>
-          {b.hasRooftopGarden && (
-            <mesh position={[0, b.height + 0.05, 0]}>
-              <boxGeometry args={[b.width * 0.6, 0.08, b.depth * 0.6]} />
-              <meshPhysicalMaterial color="#2d5a27" metalness={0} roughness={0.9}
-                transparent={cityOpacity < 0.99}
-                opacity={cityOpacity} />
-            </mesh>
-          )}
-          {b.hasSpire && !b.hasRooftopGarden && (
-            <mesh position={[0, b.height + 0.15, 0]}>
-              <coneGeometry args={[0.25, 0.35, 4]} />
-              <meshPhysicalMaterial color={b.accentColor} metalness={0.9} roughness={0.15}
-                transparent={cityOpacity < 0.99}
-                opacity={cityOpacity} />
-            </mesh>
-          )}
-          <WindowGlow height={b.height} width={b.width} depth={b.depth} intensity={b.windowGlow * cityOpacity} />
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function WindowGlow({ height, width, depth, intensity }: {
-  height: number; width: number; depth: number; intensity: number;
-}) {
-  const rows = Math.floor(height / 0.5);
-  const colsX = Math.floor(width / 0.4);
-  const colsZ = Math.floor(depth / 0.4);
-  const lights = useMemo(() => {
-    const result: { x: number; z: number; row: number; opacity: number }[] = [];
-    const usedRows = Math.min(rows, 10);
-    const usedColsX = Math.min(colsX, 5);
-    const usedColsZ = Math.min(colsZ, 5);
-    for (let r = 0; r < usedRows; r++) {
-      for (let c = 0; c < usedColsX; c++) {
-        if (Math.random() > 0.3) {
-          result.push({
-            x: -width / 2 + (c + 0.5) * (width / usedColsX),
-            z: -depth / 2 - 0.01, row: r,
-            opacity: intensity * (0.3 + Math.random() * 0.5),
-          });
-        }
-      }
-      for (let c = 0; c < usedColsZ; c++) {
-        if (Math.random() > 0.3) {
-          result.push({
-            x: width / 2 + 0.01,
-            z: -depth / 2 + (c + 0.5) * (depth / usedColsZ), row: r,
-            opacity: intensity * (0.3 + Math.random() * 0.5),
-          });
-        }
-      }
-    }
-    return result;
-  }, [rows, colsX, colsZ, width, depth, intensity]);
-  const rowsUsed = Math.min(rows, 10);
-  return (
-    <group>
-      {lights.map((l, i) => {
-        const y = -height / 2 + (l.row + 0.5) * (height / rowsUsed);
-        return (
-          <mesh key={i} position={[l.x, y, l.z]}>
-            <planeGeometry args={[0.08, 0.12]} />
-            <meshBasicMaterial color="#ff9944" transparent opacity={l.opacity} />
-          </mesh>
-        );
-      })}
-    </group>
-  );
-}
-
-function Roads({ cityOpacity = 1 }: { cityOpacity?: number }) {
-  const roadPieces = useMemo(() => {
-    const pieces: { x: number; z: number; isHorizontal: boolean }[] = [];
-    for (let i = -HALF - 1; i <= HALF + 1; i++) {
-      const pos = i * BLOCK_SIZE;
-      pieces.push({ x: pos, z: 0, isHorizontal: false });
-      pieces.push({ x: 0, z: pos, isHorizontal: true });
-    }
-    return pieces;
-  }, []);
-  return (
-    <group>
-      {roadPieces.map((r, i) => (
-        <mesh key={i} position={[r.isHorizontal ? r.x : 0, -0.05, r.isHorizontal ? 0 : r.z]}
-          rotation={r.isHorizontal ? [0, 0, 0] : [Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[r.isHorizontal ? (CITY_SIZE + 2) * BLOCK_SIZE : ROAD_WIDTH,
-            r.isHorizontal ? ROAD_WIDTH : (CITY_SIZE + 2) * BLOCK_SIZE]} />
-          <meshStandardMaterial color="#1a1a24" roughness={0.7} metalness={0.3}
-            transparent={cityOpacity < 0.99} opacity={cityOpacity} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Vehicles({ cityOpacity = 1 }: { cityOpacity?: number }) {
-  const count = 28;
-  const vehicles = useMemo(() => {
-    const data: { offset: number; speed: number; lane: number; isHorizontal: boolean; color: THREE.Color }[] = [];
-    for (let i = 0; i < count; i++) {
-      const isHorizontal = Math.random() > 0.5;
-      const lane = Math.floor(random(-HALF - 1, HALF + 1));
-      data.push({
-        offset: random(-(CITY_SIZE + 2) * BLOCK_SIZE / 2, (CITY_SIZE + 2) * BLOCK_SIZE / 2),
-        speed: random(0.4, 1.4), lane, isHorizontal,
-        color: new THREE.Color().setHSL(random(0, 0.12), 0.7, 0.45),
-      });
-    }
-    return data;
-  }, []);
-  const vehiclesRef = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    const group = vehiclesRef.current;
-    if (!group) return;
-    const maxOffset = ((CITY_SIZE + 2) * BLOCK_SIZE) / 2;
-    group.children.forEach((child, i) => {
-      const v = vehicles[i];
-      if (!v) return;
-      v.offset += v.speed * delta * 2.5;
-      if (v.offset > maxOffset) v.offset = -maxOffset;
-      child.position.set(v.isHorizontal ? v.offset : v.lane * BLOCK_SIZE, 0.08, v.isHorizontal ? v.lane * BLOCK_SIZE : v.offset);
-      child.rotation.y = v.isHorizontal ? 0 : Math.PI / 2;
-    });
-  });
-  return (
-    <group ref={vehiclesRef}>
-      {vehicles.map((v, i) => (
-        <group key={i}>
-          <mesh castShadow>
-            <boxGeometry args={[0.35, 0.12, 0.18]} />
-            <meshPhysicalMaterial color={v.color} metalness={0.5} roughness={0.3}
-              transparent={cityOpacity < 0.99} opacity={cityOpacity} />
-          </mesh>
-          <mesh position={[0, -0.04, -0.1]}>
-            <planeGeometry args={[0.04, 0.015]} />
-            <meshBasicMaterial color="#ff3333" transparent opacity={0.6 * cityOpacity} />
-          </mesh>
-          <mesh position={[0, -0.04, 0.1]}>
-            <planeGeometry args={[0.04, 0.015]} />
-            <meshBasicMaterial color="#ffeecc" transparent opacity={0.4 * cityOpacity} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
 }
 
 function Drones({ cityOpacity = 1 }: { cityOpacity?: number }) {
@@ -560,9 +366,10 @@ export default function CityScene({ scrollProgress = 0 }: { scrollProgress: numb
       <directionalLight position={[-10, 15, 10]} intensity={0.25 * cityOpacity} color="#4a9eff" />
 
       <Ground cityOpacity={cityOpacity} />
-      <Roads cityOpacity={cityOpacity} />
-      <Buildings cityOpacity={cityOpacity} />
-      <Vehicles cityOpacity={cityOpacity} />
+      <EnhancedRoads opacity={cityOpacity} />
+      <EnhancedBuildings opacity={cityOpacity} />
+      <EnhancedVehicles opacity={cityOpacity} />
+      <UrbanDetails opacity={cityOpacity} />
       <Drones cityOpacity={cityOpacity} />
       <DataParticles cityOpacity={cityOpacity} />
       <EnvironmentParticles cityOpacity={cityOpacity} />
