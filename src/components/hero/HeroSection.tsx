@@ -12,6 +12,7 @@ import NotificationCards from "./NotificationCards";
 import DensityClimaxOverlay from "./DensityClimaxOverlay";
 import NationalTransitionOverlay from "./NationalTransitionOverlay";
 import DistrictConnectionLines from "./DistrictConnectionLines";
+import ChallengeOverlay from "./ChallengeOverlay";
 import KarnatakaTypewriter from "./KarnatakaTypewriter";
 import DataPanel from "./DataPanel";
 import HeatParticles from "./HeatParticles";
@@ -29,6 +30,8 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   const folderOpen = selectedIncident !== null;
   const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.20));
   const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
+  const challengePhase = Math.max(0, Math.min(1, (scrollProgress - 0.48) / 0.10));
+  const challengeDissolve = Math.max(0, Math.min(1, (scrollProgress - 0.58) / 0.08));
   const notifPhase = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.23));
   const connectionPhase = Math.max(0, Math.min(1, (scrollProgress - 0.60) / 0.18));
   const headlinePhase = Math.max(0, Math.min(1, (scrollProgress - 0.68) / 0.17));
@@ -51,7 +54,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   useEffect(() => {
     if (!investigationActive) return;
     const startTime = performance.now();
-    const duration = 10000;
+    const duration = 14500;
     let frameId: number;
     const tick = () => {
       const elapsed = performance.now() - startTime;
@@ -132,6 +135,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       </section>
 
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
+      <ChallengeOverlay phase={challengePhase} dissolve={challengeDissolve} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />
       <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen || evidenceRoom || investigationActive} onIncidentClick={(i) => setSelectedIncident(i)} />
@@ -146,10 +150,11 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
         <EvidenceRoom onClose={() => { setEvidenceRoom(false); setInvestigationActive(true); setInvProgress(0); }} />
       ) : investigationActive ? (
         <InvestigationScene
-          tablePhase={Math.max(0, Math.min(1, (invProgress - 0.0) / 0.25))}
-          zoomPhase={Math.max(0, Math.min(1, (invProgress - 0.25) / 0.15))}
-          floatPhase={Math.max(0, Math.min(1, (invProgress - 0.4) / 0.2))}
-          patternPhase={Math.max(0, Math.min(1, (invProgress - 0.6) / 0.4))}
+          tablePhase={Math.max(0, Math.min(1, (invProgress - 0.0) / 0.20))}
+          zoomPhase={Math.max(0, Math.min(1, (invProgress - 0.20) / 0.10))}
+          floatPhase={Math.max(0, Math.min(1, (invProgress - 0.30) / 0.15))}
+          patternPhase={Math.max(0, Math.min(1, (invProgress - 0.45) / 0.30))}
+          conclusionPhase={Math.max(0, Math.min(1, (invProgress - 0.70) / 0.30))}
         />
       ) : (
         <CaseInvestigation phase={cinemaPhase} />

@@ -86,15 +86,17 @@ function generateCards(): EvCard[] {
 
 // ==================== COMPONENT ====================
 export default function InvestigationScene({
-  tablePhase,   // 0→1 table build-up
-  zoomPhase,    // 0→1 zoom into folder
-  floatPhase,   // 0→1 documents float + dissolve
-  patternPhase, // 0→1 pattern discovery
+  tablePhase,        // 0→1 table build-up
+  zoomPhase,         // 0→1 zoom into folder
+  floatPhase,        // 0→1 documents float + dissolve
+  patternPhase,      // 0→1 pattern discovery
+  conclusionPhase,   // 0→1 intelligence summary
 }: {
   tablePhase: number;
   zoomPhase: number;
   floatPhase: number;
   patternPhase: number;
+  conclusionPhase: number;
 }) {
   const docs = useMemo(() => generateDocs(), []);
   const cards = useMemo(() => generateCards(), []);
@@ -146,10 +148,29 @@ export default function InvestigationScene({
     }));
   }, []);
 
+  // ==================== CONCLUSION DATA ====================
+  const insights = useMemo(() => [
+    { label: "Repeat Offender Corridor", desc: "Bengaluru–Mysuru corridor shows 42% repeat-offender overlap across vehicle and phone theft cases.", color: "#ff7a45", icon: "↗" },
+    { desc: "Cyber fraud clusters correlate with new infrastructure zones — 67% of cases originate within 5 km of ring-road development.", color: "#4aefff", icon: "◎", label: "Infrastructure Correlation" },
+    { label: "Cross-District Rings", desc: "Phone theft rings operate across 3+ district boundaries; 12% of devices resurface in Belagavi within 72 hours.", color: "#b44aff", icon: "◇" },
+  ], []);
+  const districtScores = useMemo(() => [
+    { name: "Bengaluru Urban", risk: "High", score: 84, color: "#ef4444" },
+    { name: "Mysuru", risk: "Elevated", score: 67, color: "#f59e0b" },
+    { name: "Belagavi", risk: "Moderate", score: 52, color: "#eab308" },
+    { name: "Mangaluru", risk: "Low", score: 31, color: "#22c55e" },
+    { name: "Kalaburagi", risk: "Elevated", score: 63, color: "#f59e0b" },
+  ], []);
+  const anomalies = useMemo(() => [
+    { title: "34% Spike in Cyber Fraud", desc: "Bengaluru Urban — Last 7 days vs rolling 30-day average.", severity: "high" },
+    { title: "DNA Pattern Match", desc: "INC-003 (Cyber Fraud) shares suspect DNA with INC-009 (Phone Theft) — same individual.", severity: "medium" },
+  ], []);
+
   const tPhase = Math.max(0, Math.min(1, tablePhase));
   const zPhase = Math.max(0, Math.min(1, zoomPhase));
   const fPhase = Math.max(0, Math.min(1, floatPhase));
   const pPhase = Math.max(0, Math.min(1, patternPhase));
+  const cPhase = Math.max(0, Math.min(1, conclusionPhase));
 
   // Table parallax offset
   const parallaxX = (mousePos.x - 0.5) * 2 * (1 - zPhase * 0.8);
@@ -653,6 +674,273 @@ export default function InvestigationScene({
                 Connections emerge. Clusters form. Intelligence surfaces.
               </motion.p>
             </motion.div>
+          </motion.div>
+
+          {/* ============ CONCLUSION: INTELLIGENCE SUMMARY ============ */}
+          <motion.div
+            className="absolute inset-0 flex items-center justify-center"
+            animate={{ opacity: cPhase }}
+            style={{ pointerEvents: cPhase > 0.5 ? "auto" : "none" }}
+          >
+            {/* Dark overlay */}
+            <div className="absolute inset-0" style={{
+              background: `linear-gradient(180deg, rgba(10,8,6,${cPhase * 0.75}) 0%, rgba(10,8,6,${cPhase * 0.85}) 50%, rgba(10,8,6,${cPhase * 0.95}) 100%)`,
+            }} />
+
+            {/* Content */}
+            <div className="relative z-10 max-w-4xl mx-auto px-6 w-full" style={{ maxHeight: "90vh", overflowY: "auto" }}>
+              {/* Title */}
+              <motion.div
+                className="text-center mb-8"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: cPhase, y: cPhase > 0 ? 0 : 20 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+              >
+                <motion.p
+                  className="text-[10px] sm:text-xs tracking-[0.2em] uppercase mb-3"
+                  style={{ color: "rgba(74,239,255,0.4)", fontFamily: "monospace" }}
+                  animate={{ opacity: cPhase * 0.8 }}
+                >
+                  AI Pattern Analysis Complete
+                </motion.p>
+                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-[1.15]"
+                  style={{
+                    background: "linear-gradient(135deg, #4aefff 0%, #ffb84a 50%, #ff7a45 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    backgroundClip: "text",
+                  }}>
+                  Intelligence Summary
+                </h2>
+                <div style={{
+                  width: 60, height: 2,
+                  background: "linear-gradient(90deg, transparent, rgba(74,239,255,0.2), transparent)",
+                  margin: "16px auto 0",
+                }} />
+              </motion.div>
+
+              {/* Key Insights Cards */}
+              <motion.div
+                className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: cPhase }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                {insights.map((ins, i) => (
+                  <motion.div
+                    key={i}
+                    className="rounded-xl p-4 text-left"
+                    style={{
+                      background: `linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)`,
+                      border: `1px solid ${ins.color}15`,
+                      backdropFilter: "blur(12px)",
+                      WebkitBackdropFilter: "blur(12px)",
+                      boxShadow: `0 4px 24px rgba(0,0,0,0.15), 0 0 20px ${ins.color}08`,
+                    }}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: cPhase, y: cPhase > 0 ? 0 : 15 }}
+                    transition={{ duration: 0.5, delay: 0.3 + i * 0.15 }}
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <span style={{ fontSize: 14, color: ins.color }}>{ins.icon}</span>
+                      <span className="text-[9px] sm:text-[10px] font-mono tracking-[0.12em] uppercase" style={{ color: `${ins.color}aa` }}>
+                        {ins.label}
+                      </span>
+                    </div>
+                    <p className="text-[11px] sm:text-xs leading-relaxed" style={{
+                      color: "rgba(255,255,255,0.65)",
+                      fontFamily: "Georgia, serif",
+                      lineHeight: 1.6,
+                    }}>
+                      {ins.desc}
+                    </p>
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              {/* District Risk Scores */}
+              <motion.div
+                className="mb-8"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: cPhase }}
+                transition={{ duration: 0.6, delay: 0.6 }}
+              >
+                <p className="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase mb-3 text-center" style={{
+                  color: "rgba(255,255,255,0.2)",
+                  fontFamily: "monospace",
+                }}>
+                  District Risk Scores
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {districtScores.map((d, i) => (
+                    <motion.div
+                      key={d.name}
+                      className="rounded-xl px-4 py-3 text-center"
+                      style={{
+                        minWidth: 100,
+                        background: `linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)`,
+                        border: `1px solid ${d.color}20`,
+                        backdropFilter: "blur(8px)",
+                        WebkitBackdropFilter: "blur(8px)",
+                      }}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: cPhase, scale: cPhase > 0 ? 1 : 0.9 }}
+                      transition={{ duration: 0.4, delay: 0.7 + i * 0.1 }}
+                    >
+                      <p className="text-[9px] font-mono truncate" style={{ color: "rgba(255,255,255,0.4)", maxWidth: 100 }}>
+                        {d.name}
+                      </p>
+                      <p className="text-sm sm:text-base font-bold mt-1" style={{ color: d.color }}>
+                        {d.score}
+                      </p>
+                      <div className="mt-1 h-[2px] rounded-full" style={{
+                        width: `${d.score}%`,
+                        background: d.color,
+                        opacity: 0.4,
+                        margin: "0 auto",
+                      }} />
+                      <p className="text-[8px] font-mono mt-1" style={{ color: `${d.color}aa`, letterSpacing: "0.08em" }}>
+                        {d.risk}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+
+              {/* Anomaly Alerts */}
+              <motion.div
+                className="mb-8 flex flex-col gap-2 max-w-lg mx-auto"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: cPhase }}
+                transition={{ duration: 0.6, delay: 1.0 }}
+              >
+                <p className="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase mb-1 text-center" style={{
+                  color: "rgba(255,255,255,0.2)",
+                  fontFamily: "monospace",
+                }}>
+                  Anomaly Alerts
+                </p>
+                {anomalies.map((a, i) => (
+                  <motion.div
+                    key={i}
+                    className="rounded-xl px-4 py-3 flex items-start gap-3"
+                    style={{
+                      background: `linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.01) 100%)`,
+                      border: `1px solid ${a.severity === "high" ? "rgba(239,68,68,0.15)" : "rgba(245,158,11,0.15)"}`,
+                      backdropFilter: "blur(8px)",
+                      WebkitBackdropFilter: "blur(8px)",
+                    }}
+                    animate={{
+                      opacity: cPhase,
+                      x: [0, i === 0 ? -2 : 2, 0],
+                    }}
+                    transition={{
+                      opacity: { duration: 0.5, delay: 1.1 + i * 0.15 },
+                      x: { duration: 2, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 },
+                    }}
+                  >
+                    <motion.span
+                      className="text-xs flex-shrink-0 mt-0.5"
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.8 }}
+                    >
+                      {a.severity === "high" ? "🔴" : "🟡"}
+                    </motion.span>
+                    <div>
+                      <p className="text-[11px] sm:text-xs font-medium" style={{ color: "rgba(255,255,255,0.7)" }}>
+                        {a.title}
+                      </p>
+                      <p className="text-[9px] sm:text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.3)", fontFamily: "Georgia, serif", lineHeight: 1.5 }}>
+                        {a.desc}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              {/* From Reactive → To Predictive */}
+              <motion.div
+                className="mb-8 max-w-2xl mx-auto"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: cPhase }}
+                transition={{ duration: 0.6, delay: 1.3 }}
+              >
+                <div className="relative rounded-xl overflow-hidden" style={{
+                  border: "1px solid rgba(255,255,255,0.04)",
+                  background: "linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.005))",
+                  backdropFilter: "blur(8px)",
+                }}>
+                  {/* Header */}
+                  <div className="grid grid-cols-2 gap-0 border-b border-[rgba(255,255,255,0.04)]">
+                    <div className="px-4 py-3 text-center">
+                      <p className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: "rgba(239,68,68,0.5)" }}>
+                        From Reactive
+                      </p>
+                    </div>
+                    <div className="px-4 py-3 text-center" style={{
+                      background: "linear-gradient(180deg, rgba(74,239,255,0.03), transparent)",
+                    }}>
+                      <p className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: "rgba(74,239,255,0.5)" }}>
+                        To Predictive
+                      </p>
+                    </div>
+                  </div>
+                  {/* Rows */}
+                  {[
+                    { from: "Siloed Data", to: "Connected Intelligence", color: "#4aefff" },
+                    { from: "Manual Reports", to: "AI-Powered Analytics", color: "#ffb84a" },
+                    { from: "Reactive Response", to: "Proactive Prevention", color: "#22c55e" },
+                  ].map((row, i) => (
+                    <div key={i} className="grid grid-cols-2 gap-0" style={{
+                      borderBottom: i < 2 ? "1px solid rgba(255,255,255,0.02)" : "none",
+                    }}>
+                      <div className="px-4 py-2.5 text-[11px] sm:text-xs" style={{
+                        color: "rgba(255,255,255,0.25)",
+                        fontFamily: "Georgia, serif",
+                        fontStyle: "italic",
+                      }}>
+                        {row.from}
+                      </div>
+                      <div className="px-4 py-2.5 text-[11px] sm:text-xs font-medium flex items-center gap-2" style={{
+                        color: `${row.color}cc`,
+                        fontFamily: "monospace",
+                        background: "linear-gradient(90deg, rgba(255,255,255,0.01), transparent)",
+                      }}>
+                        <span style={{ color: row.color, fontSize: 10 }}>→</span>
+                        {row.to}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+
+              {/* CTA */}
+              <motion.div
+                className="text-center pb-8"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: cPhase, y: cPhase > 0 ? 0 : 10 }}
+                transition={{ duration: 0.6, delay: 1.5 }}
+              >
+                <motion.button
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium transition-all duration-300"
+                  style={{
+                    background: "linear-gradient(135deg, rgba(74,239,255,0.08), rgba(255,184,74,0.08))",
+                    border: "1px solid rgba(74,239,255,0.12)",
+                    color: "rgba(255,255,255,0.7)",
+                    fontFamily: "monospace",
+                    letterSpacing: "0.04em",
+                    cursor: "pointer",
+                  }}
+                  whileHover={{ scale: 1.03, background: "linear-gradient(135deg, rgba(74,239,255,0.15), rgba(255,184,74,0.15))" }}
+                >
+                  View Full Intelligence Report
+                  <span style={{ color: "rgba(74,239,255,0.5)", fontSize: 16 }}>→</span>
+                </motion.button>
+                <p className="text-[8px] mt-3" style={{ color: "rgba(255,255,255,0.1)", fontFamily: "monospace", letterSpacing: "0.08em" }}>
+                  AI-Powered Crime Pattern Recognition · Karnataka State Police
+                </p>
+              </motion.div>
+            </div>
           </motion.div>
         </motion.div>
       )}
