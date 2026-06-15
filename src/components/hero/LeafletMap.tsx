@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { INCIDENTS, TYPE_COLORS, TYPE_LABELS } from "./IncidentData";
@@ -141,6 +142,7 @@ export default function LeafletMap({ phase = 0, vizPhase = 0, cinemaPhase = 0, h
   const glowRef = useRef<L.Polygon | null>(null);
   const markersOverlayRef = useRef<HTMLDivElement>(null);
   const vizOverlayRef = useRef<HTMLDivElement>(null);
+  const [hintDismissed, setHintDismissed] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -231,6 +233,7 @@ export default function LeafletMap({ phase = 0, vizPhase = 0, cinemaPhase = 0, h
       const target = (e.target as HTMLElement).closest("[data-incident-index]") as HTMLElement | null;
       if (target) {
         const idx = parseInt(target.dataset.incidentIndex!, 10);
+        setHintDismissed(true);
         onIncidentClick?.(idx);
       }
     };
@@ -335,6 +338,7 @@ export default function LeafletMap({ phase = 0, vizPhase = 0, cinemaPhase = 0, h
   })();
 
   const legendOpacity = Math.max(0, Math.min(1, (phase - 0.5) / 0.3)) * (1 - Math.max(0, Math.min(1, (vp - 0.6) / 0.3)));
+  const clickHintOpacity = Math.max(0, Math.min(1, (phase - 0.55) / 0.08)) * (1 - Math.max(0, Math.min(1, (phase - 0.68) / 0.07)));
   const vizInfoOpacity = Math.max(0, Math.min(1, (vp - 0.05) / 0.2));
 
   const vizTypes = useMemo(() => {
@@ -383,6 +387,40 @@ export default function LeafletMap({ phase = 0, vizPhase = 0, cinemaPhase = 0, h
                 <span className="text-[9px] text-[rgba(255,255,255,0.2)] font-mono ml-auto">{count}</span>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {clickHintOpacity > 0 && (
+        <div
+          className="fixed z-35 pointer-events-none"
+          style={{
+            bottom: "50%",
+            left: "50%",
+            transform: "translateX(-50%)",
+            opacity: clickHintOpacity * (hintDismissed ? 0 : 1),
+            transition: "opacity 0.3s ease",
+          }}
+        >
+          <div className="flex flex-col items-center gap-1">
+            <motion.div
+              className="text-[10px] sm:text-xs font-mono tracking-[0.12em] uppercase px-4 py-2 rounded-full"
+              style={{
+                color: "rgba(255,255,255,0.4)",
+                background: "rgba(0,0,0,0.6)",
+                backdropFilter: "blur(12px)",
+                WebkitBackdropFilter: "blur(12px)",
+                border: "1px solid rgba(255,255,255,0.06)",
+              }}
+              animate={{ y: [0, -3, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <span className="inline-flex items-center gap-2">
+                <span style={{ color: "#ffd700", fontSize: 12 }}>✦</span>
+                Click any marker to investigate
+                <span style={{ color: "#ffd700", fontSize: 12 }}>✦</span>
+              </span>
+            </motion.div>
           </div>
         </div>
       )}
