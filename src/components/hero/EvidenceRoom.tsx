@@ -42,6 +42,14 @@ export default function EvidenceRoom({ onClose }: { onClose?: () => void }) {
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Auto-trigger InvestigationScene when user reaches the bottom
+  useEffect(() => {
+    if (scrollP > 0.92) {
+      const timer = setTimeout(() => onClose?.(), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [scrollP, onClose]);
+
   const textReveal = 1; // always visible immediately
   const textFade = Math.max(0, Math.min(1, 1 - (scrollP - 0.15) / 0.15));
   const tableReveal = Math.max(0, Math.min(1, (scrollP - 0.25) / 0.35));
@@ -400,26 +408,20 @@ export default function EvidenceRoom({ onClose }: { onClose?: () => void }) {
               margin: "24px auto 0",
             }} />
           </div>
-          <button
-            onClick={() => onClose?.()}
-            style={{
-              marginTop: 8,
-              padding: "8px 24px",
-              borderRadius: 20,
-              background: "rgba(255,215,0,0.06)",
-              border: "1px solid rgba(255,215,0,0.1)",
-              color: "rgba(255,215,0,0.3)",
-              fontSize: 10,
-              fontFamily: "monospace",
-              letterSpacing: "0.08em",
-              cursor: "pointer",
-              transition: "all 0.3s ease",
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,215,0,0.1)"; e.currentTarget.style.color = "rgba(255,215,0,0.5)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,215,0,0.06)"; e.currentTarget.style.color = "rgba(255,215,0,0.3)"; }}
-          >
-            Return to Analysis →
-          </button>
+          <div style={{
+            marginTop: 8,
+            padding: "8px 24px",
+            borderRadius: 20,
+            background: "rgba(74,239,255,0.04)",
+            border: "1px solid rgba(74,239,255,0.06)",
+            color: "rgba(74,239,255,0.25)",
+            fontSize: 9,
+            fontFamily: "monospace",
+            letterSpacing: "0.1em",
+            opacity: Math.max(0, Math.min(1, (scrollP - 0.85) / 0.1)),
+          }}>
+            Analyzing data…
+          </div>
         </div>
       </div>
 

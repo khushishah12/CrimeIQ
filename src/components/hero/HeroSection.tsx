@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "../ui/Navbar";
 import StatusIndicators from "../ui/StatusIndicators";
 import GridOverlay from "../ui/GridOverlay";
@@ -18,6 +18,7 @@ import HeatParticles from "./HeatParticles";
 import CaseInvestigation from "./CaseInvestigation";
 import CaseFolder from "./CaseFolder";
 import EvidenceRoom from "./EvidenceRoom";
+import InvestigationScene from "./InvestigationScene";
 import dynamic from "next/dynamic";
 
 const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false });
@@ -42,6 +43,25 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   const climaxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.10));
   const headline2Phase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.07));
   const uiOpacity = Math.max(0, Math.min(1, 1 - (scrollProgress - 0.1) / 0.3));
+
+  // Investigation Scene — state-driven, auto-plays after EvidenceRoom closes
+  const [investigationActive, setInvestigationActive] = useState(false);
+  const [invProgress, setInvProgress] = useState(0);
+
+  useEffect(() => {
+    if (!investigationActive) return;
+    const startTime = performance.now();
+    const duration = 10000;
+    let frameId: number;
+    const tick = () => {
+      const elapsed = performance.now() - startTime;
+      const p = Math.min(1, elapsed / duration);
+      setInvProgress(p);
+      if (p < 1) frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [investigationActive]);
 
   return (
     <>
@@ -123,7 +143,14 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       {folderOpen ? (
         <CaseFolder incidentIndex={selectedIncident} onClose={() => { setSelectedIncident(null); setEvidenceRoom(true); }} />
       ) : evidenceRoom ? (
-        <EvidenceRoom onClose={() => setEvidenceRoom(false)} />
+        <EvidenceRoom onClose={() => { setEvidenceRoom(false); setInvestigationActive(true); setInvProgress(0); }} />
+      ) : investigationActive ? (
+        <InvestigationScene
+          tablePhase={Math.max(0, Math.min(1, (invProgress - 0.0) / 0.25))}
+          zoomPhase={Math.max(0, Math.min(1, (invProgress - 0.25) / 0.15))}
+          floatPhase={Math.max(0, Math.min(1, (invProgress - 0.4) / 0.2))}
+          patternPhase={Math.max(0, Math.min(1, (invProgress - 0.6) / 0.4))}
+        />
       ) : (
         <CaseInvestigation phase={cinemaPhase} />
       )}

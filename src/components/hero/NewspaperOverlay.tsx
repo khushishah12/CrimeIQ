@@ -5,6 +5,15 @@ import { motion } from "framer-motion";
 
 const headline = "Karnataka generates thousands of crime data points every day.";
 
+// Deterministic pseudo-random (same seed → same value on server & client)
+function det(seed: number): number {
+  const x = Math.sin(seed + 1) * 10000;
+  return x - Math.floor(x);
+}
+function detRange(seed: number, min: number, max: number): number {
+  return min + det(seed) * (max - min);
+}
+
 function PaperGrain() {
   return (
     <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ mixBlendMode: "multiply", opacity: 0.25 }}>
@@ -21,10 +30,10 @@ function InkStains() {
   const stains = useMemo(() =>
     Array.from({ length: 8 }, (_, i) => ({
       id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 30 + Math.random() * 80,
-      alpha: 0.01 + Math.random() * 0.025,
+      x: detRange(i * 7 + 1, 0, 100),
+      y: detRange(i * 13 + 3, 0, 100),
+      size: detRange(i * 5 + 7, 30, 110),
+      alpha: detRange(i * 11 + 2, 0.01, 0.035),
     })),
   []);
   return (
@@ -62,11 +71,51 @@ function FoldLine({ top, left, width, rotation }: { top: number; left: number; w
   );
 }
 
-function JustifiedText({ children, className }: { children: string; className?: string }) {
+function DataDots({ seed, count, r, g, b }: { seed: number; count: number; r: [number, number]; g: [number, number]; b: [number, number] }) {
   return (
-    <p className={className} style={{ textAlign: "justify", textAlignLast: "left" }}>
-      {children}
-    </p>
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="absolute rounded-full" style={{
+          left: `${detRange(seed + i * 3 + 1, 0, 100)}%`,
+          top: `${detRange(seed + i * 7 + 2, 0, 100)}%`,
+          width: detRange(seed + i * 5 + 3, 1, 4),
+          height: detRange(seed + i * 11 + 4, 1, 4),
+          background: `rgba(${detRange(seed + i * 13 + 5, r[0], r[1])},${detRange(seed + i * 17 + 6, g[0], g[1])},${detRange(seed + i * 19 + 7, b[0], b[1])},${detRange(seed + i * 23 + 8, 0.15, 0.45)})`,
+        }} />
+      ))}
+    </>
+  );
+}
+
+function NetworkLines({ seed, count }: { seed: number; count: number }) {
+  return (
+    <svg className="absolute inset-0 w-full h-full" style={{ opacity: 0.25 }}>
+      {Array.from({ length: count }).map((_, i) => (
+        <line key={i}
+          x1={`${detRange(seed + i * 3 + 1, 0, 100)}%`}
+          y1={`${detRange(seed + i * 5 + 2, 0, 100)}%`}
+          x2={`${detRange(seed + i * 7 + 3, 0, 100)}%`}
+          y2={`${detRange(seed + i * 11 + 4, 0, 100)}%`}
+          stroke="rgba(74,154,255,0.4)" strokeWidth="0.5" />
+      ))}
+    </svg>
+  );
+}
+
+function ConcentricRings({ count }: { count: number }) {
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="absolute rounded-full border" style={{
+          left: `${30 + i * 8}%`,
+          top: `${20 + i * 3}%`,
+          width: 30 + i * 8,
+          height: 30 + i * 8,
+          borderColor: "rgba(100,200,100,0.1)",
+          borderWidth: 0.5,
+        }} />
+      ))}
+    </>
   );
 }
 
@@ -197,7 +246,7 @@ export default function NewspaperOverlay({
               animate={visibility > 0.2 ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 0.7, delay: 0.45 }}
             >
-              {/* LEFT COLUMN – main text */}
+              {/* LEFT COLUMN - main text */}
               <div className="md:w-[58%]">
                 <p className="text-[11px] sm:text-[12px] leading-[1.65] mb-3" style={{
                   fontFamily: "Georgia, 'Times New Roman', serif",
@@ -236,7 +285,7 @@ export default function NewspaperOverlay({
                 </p>
               </div>
 
-              {/* RIGHT COLUMN – photo + sidebar */}
+              {/* RIGHT COLUMN - photo + sidebar */}
               <div className="md:w-[42%]">
                 {/* Photograph */}
                 <div className="mb-4" style={{
@@ -245,25 +294,8 @@ export default function NewspaperOverlay({
                   position: "relative",
                   overflow: "hidden",
                 }}>
-                  {/* Data dots */}
-                  {Array.from({ length: 40 }).map((_, i) => (
-                    <div key={i} className="absolute rounded-full" style={{
-                      left: `${Math.random() * 100}%`,
-                      top: `${Math.random() * 100}%`,
-                      width: 1 + Math.random() * 3,
-                      height: 1 + Math.random() * 3,
-                      background: `rgba(${100 + Math.random() * 155},${150 + Math.random() * 105},255,${0.2 + Math.random() * 0.3})`,
-                    }} />
-                  ))}
-                  {/* Network lines */}
-                  <svg className="absolute inset-0 w-full h-full" style={{ opacity: 0.25 }}>
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <line key={i} x1={`${Math.random() * 100}%`} y1={`${Math.random() * 100}%`}
-                        x2={`${Math.random() * 100}%`} y2={`${Math.random() * 100}%`}
-                        stroke="rgba(74,154,255,0.4)" strokeWidth="0.5" />
-                    ))}
-                  </svg>
-                  {/* Caption */}
+                  <DataDots seed={100} count={40} r={[100, 255]} g={[150, 255]} b={[255, 255]} />
+                  <NetworkLines seed={200} count={12} />
                   <div className="absolute bottom-0 left-0 right-0 px-2 py-1" style={{ background: "rgba(0,0,0,0.45)" }}>
                     <span className="text-[7px] sm:text-[8px] italic" style={{ fontFamily: "Georgia, serif", color: "rgba(255,255,255,0.8)" }}>
                       Crime data visualisation dashboard, Bengaluru
@@ -344,15 +376,7 @@ export default function NewspaperOverlay({
                   position: "relative",
                   overflow: "hidden",
                 }}>
-                  {Array.from({ length: 20 }).map((_, i) => (
-                    <div key={i} className="absolute rounded-full" style={{
-                      left: `${Math.random() * 100}%`,
-                      top: `${20 + Math.random() * 60}%`,
-                      width: 2 + Math.random() * 4,
-                      height: 2 + Math.random() * 4,
-                      background: `rgba(255,${150 + Math.random() * 80},${50 + Math.random() * 80},${0.15 + Math.random() * 0.2})`,
-                    }} />
-                  ))}
+                  <DataDots seed={300} count={20} r={[255, 255]} g={[150, 230]} b={[50, 130]} />
                   <div className="absolute bottom-0 left-0 right-0 px-2 py-1" style={{ background: "rgba(0,0,0,0.45)" }}>
                     <span className="text-[7px] sm:text-[8px] italic" style={{ fontFamily: "Georgia, serif", color: "rgba(255,255,255,0.8)" }}>
                       Night patrol operations, Bengaluru southern corridor
@@ -386,16 +410,7 @@ export default function NewspaperOverlay({
                   position: "relative",
                   overflow: "hidden",
                 }}>
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="absolute rounded-full border" style={{
-                      left: `${30 + i * 8}%`,
-                      top: `${20 + i * 3}%`,
-                      width: 30 + i * 8,
-                      height: 30 + i * 8,
-                      borderColor: "rgba(100,200,100,0.1)",
-                      borderWidth: 0.5,
-                    }} />
-                  ))}
+                  <ConcentricRings count={6} />
                   <div className="absolute bottom-0 left-0 right-0 px-2 py-1" style={{ background: "rgba(0,0,0,0.45)" }}>
                     <span className="text-[7px] sm:text-[8px] italic" style={{ fontFamily: "Georgia, serif", color: "rgba(255,255,255,0.8)" }}>
                       Forensic evidence processing, State Lab
