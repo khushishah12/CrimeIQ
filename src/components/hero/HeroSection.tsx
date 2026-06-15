@@ -134,7 +134,7 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />
-      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen || evidenceRoom} onIncidentClick={(i) => setSelectedIncident(i)} />
+      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen || evidenceRoom || investigationActive} onIncidentClick={(i) => setSelectedIncident(i)} />
       <div style={{ opacity: Math.max(0, 1 - ktFade), transition: "opacity 0.1s linear" }}>
         <KarnatakaTypewriter phase={ktPhase} />
       </div>

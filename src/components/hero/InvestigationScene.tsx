@@ -614,25 +614,44 @@ export default function InvestigationScene({
 
             {/* Pattern emerges text */}
             <motion.div
-              className="absolute bottom-[12%] left-0 right-0 text-center"
+              className="absolute left-0 right-0 text-center"
+              style={{ bottom: "18%" }}
               animate={{ opacity: Math.max(0, pPhase - 0.3) * 1.5 }}
             >
-              <p className="text-[10px] sm:text-xs tracking-[0.25em] uppercase mb-2" style={{
-                color: "rgba(74,239,255,0.4)",
-                fontFamily: "monospace",
-              }}>
-                Pattern Recognition Active
-              </p>
-              <p className="text-sm sm:text-base" style={{
-                color: "rgba(255,255,255,0.3)",
-                fontFamily: "Georgia, serif",
-                fontStyle: "italic",
-                maxWidth: 400,
-                margin: "0 auto",
-                lineHeight: 1.5,
-              }}>
+              <motion.div
+                className="inline-block px-6 py-2.5 rounded-full"
+                style={{
+                  background: "rgba(10,8,6,0.5)",
+                  backdropFilter: "blur(16px)",
+                  WebkitBackdropFilter: "blur(16px)",
+                  border: "1px solid rgba(74,239,255,0.06)",
+                  boxShadow: "0 4px 30px rgba(0,0,0,0.15)",
+                }}
+                animate={{ scale: 1 + (1 - pPhase) * 0.04 }}
+                transition={{ duration: 1.5, ease: "easeInOut" }}
+              >
+                <p className="text-[11px] sm:text-xs tracking-[0.18em] uppercase" style={{
+                  color: "rgba(74,239,255,0.5)",
+                  fontFamily: "monospace",
+                  lineHeight: 1.8,
+                }}>
+                  Pattern Recognition Active
+                </p>
+              </motion.div>
+              <motion.p
+                className="text-xs sm:text-sm mt-4 mx-auto px-8"
+                style={{
+                  color: "rgba(255,255,255,0.2)",
+                  fontFamily: "Georgia, serif",
+                  fontStyle: "italic",
+                  maxWidth: 360,
+                  lineHeight: 1.7,
+                }}
+                animate={{ y: [0, -1, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              >
                 Connections emerge. Clusters form. Intelligence surfaces.
-              </p>
+              </motion.p>
             </motion.div>
           </motion.div>
         </motion.div>
