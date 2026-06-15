@@ -17,12 +17,14 @@ import DataPanel from "./DataPanel";
 import HeatParticles from "./HeatParticles";
 import CaseInvestigation from "./CaseInvestigation";
 import CaseFolder from "./CaseFolder";
+import EvidenceRoom from "./EvidenceRoom";
 import dynamic from "next/dynamic";
 
 const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false });
 
 export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: number }) {
   const [selectedIncident, setSelectedIncident] = useState<number | null>(null);
+  const [evidenceRoom, setEvidenceRoom] = useState(false);
   const folderOpen = selectedIncident !== null;
   const overlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.20));
   const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
@@ -112,14 +114,16 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />
-      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen} onIncidentClick={(i) => setSelectedIncident(i)} />
+      <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen || evidenceRoom} onIncidentClick={(i) => setSelectedIncident(i)} />
       <div style={{ opacity: Math.max(0, 1 - ktFade), transition: "opacity 0.1s linear" }}>
         <KarnatakaTypewriter phase={ktPhase} />
       </div>
       <DataPanel phase={vizPhase} />
       <HeatParticles phase={vizPhase} />
       {folderOpen ? (
-        <CaseFolder incidentIndex={selectedIncident} onClose={() => setSelectedIncident(null)} />
+        <CaseFolder incidentIndex={selectedIncident} onClose={() => { setSelectedIncident(null); setEvidenceRoom(true); }} />
+      ) : evidenceRoom ? (
+        <EvidenceRoom onClose={() => setEvidenceRoom(false)} />
       ) : (
         <CaseInvestigation phase={cinemaPhase} />
       )}
