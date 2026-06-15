@@ -914,12 +914,79 @@ export default function InvestigationScene({
                 </div>
               </motion.div>
 
+              {/* Before vs After */}
+              <motion.div
+                className="mb-8 max-w-2xl mx-auto"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: cPhase }}
+                transition={{ duration: 0.6, delay: 1.4 }}
+              >
+                <p className="text-[9px] sm:text-[10px] tracking-[0.15em] uppercase mb-3 text-center" style={{
+                  color: "rgba(255,255,255,0.15)",
+                  fontFamily: "monospace",
+                }}>
+                  The Impact
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Before */}
+                  <div className="rounded-xl p-4 text-left" style={{
+                    background: "linear-gradient(135deg, rgba(239,68,68,0.04), rgba(239,68,68,0.01))",
+                    border: "1px solid rgba(239,68,68,0.08)",
+                    backdropFilter: "blur(8px)",
+                  }}>
+                    <p className="text-[9px] font-mono tracking-[0.12em] uppercase mb-3" style={{ color: "rgba(239,68,68,0.4)" }}>
+                      Before
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      {[
+                        "Weeks of manual cross-referencing",
+                        "Siloed district databases",
+                        "Reactive case-by-case response",
+                        "Patterns discovered too late",
+                      ].map((item, i) => (
+                        <div key={i} className="flex items-start gap-2" style={{ opacity: 0.6 }}>
+                          <span style={{ color: "rgba(239,68,68,0.3)", fontSize: 9 }}>✕</span>
+                          <span className="text-[10px] sm:text-[11px]" style={{ color: "rgba(255,255,255,0.3)", lineHeight: 1.4 }}>
+                            {item}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {/* After */}
+                  <div className="rounded-xl p-4 text-left" style={{
+                    background: "linear-gradient(135deg, rgba(74,239,255,0.04), rgba(74,239,255,0.01))",
+                    border: "1px solid rgba(74,239,255,0.08)",
+                    backdropFilter: "blur(8px)",
+                  }}>
+                    <p className="text-[9px] font-mono tracking-[0.12em] uppercase mb-3" style={{ color: "rgba(74,239,255,0.4)" }}>
+                      After
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      {[
+                        "Real-time AI pattern analysis",
+                        "Connected intelligence across districts",
+                        "Proactive prevention & alerts",
+                        "Anomaly detection in hours, not weeks",
+                      ].map((item, i) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <span style={{ color: "rgba(74,239,255,0.3)", fontSize: 9 }}>✓</span>
+                          <span className="text-[10px] sm:text-[11px]" style={{ color: "rgba(255,255,255,0.5)", lineHeight: 1.4 }}>
+                            {item}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+
               {/* CTA */}
               <motion.div
                 className="text-center pb-8"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: cPhase, y: cPhase > 0 ? 0 : 10 }}
-                transition={{ duration: 0.6, delay: 1.5 }}
+                transition={{ duration: 0.6, delay: 1.6 }}
               >
                 <motion.button
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium transition-all duration-300"
@@ -941,6 +1008,48 @@ export default function InvestigationScene({
                 </p>
               </motion.div>
             </div>
+          </motion.div>
+
+          {/* ============ NARRATIVE OVERLAY (phase-guided text, right side) ============ */}
+          <motion.div
+            className="fixed z-40 pointer-events-none"
+            style={{ right: "6%", top: "50%", transform: "translateY(-50%)", maxWidth: 280 }}
+            animate={{
+              opacity: Math.min(0.9, (tPhase + zPhase + fPhase + pPhase) * 0.8),
+            }}
+          >
+            <motion.div
+              className="rounded-lg text-left px-4 py-3"
+              style={{
+                color: "rgba(255,255,255,0.3)",
+                fontFamily: "Georgia, serif",
+                fontStyle: "italic",
+                textShadow: "0 2px 16px rgba(0,0,0,0.8)",
+                fontSize: "clamp(9px, 1vw, 13px)",
+                lineHeight: 1.6,
+                background: "rgba(0,0,0,0.3)",
+                backdropFilter: "blur(6px)",
+                WebkitBackdropFilter: "blur(6px)",
+                border: "1px solid rgba(255,255,255,0.03)",
+                borderLeft: "2px solid rgba(74,239,255,0.12)",
+              }}
+              key={
+                tPhase > 0.5 ? "table" :
+                zPhase > 0.5 ? "zoom" :
+                fPhase > 0.5 ? "float" :
+                pPhase > 0.5 && cPhase < 0.5 ? "pattern" :
+                "conclusion"
+              }
+              initial={{ opacity: 0, x: 8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              {tPhase > 0.5 && zPhase < 0.3 ? "The investigation desk — where every case begins its journey." :
+               zPhase > 0.3 && fPhase < 0.3 ? "Some files demand a closer look. Behind every label is a story." :
+               fPhase > 0.3 && pPhase < 0.3 ? "Documents scatter like thoughts, searching for a connection." :
+               pPhase > 0.3 && cPhase < 0.5 ? "Patterns don't reveal themselves. They must be found." :
+               "Intelligence surfaces. The full picture comes into view."}
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 const FOLDER_COLORS = [
   "#c4955a", "#b8844a", "#d4a56a", "#c49050", "#b87a40",
@@ -440,6 +441,36 @@ export default function EvidenceRoom({ onClose }: { onClose?: () => void }) {
             animationDelay: `${Math.random() * 8}s`,
           }} />
         ))}
+      </div>
+
+      {/* Narrative overlay — right side, changes with scroll */}
+      <div className="fixed z-50 pointer-events-none" style={{ right: "6%", top: "50%", transform: "translateY(-50%)", maxWidth: 280, opacity: Math.min(1, 0.8 + scrollP * 0.2), transition: "opacity 0.3s ease" }}>
+        <motion.div
+          className="rounded-lg text-left px-4 py-3"
+          style={{
+            color: "rgba(255,255,255,0.3)",
+            fontFamily: "Georgia, serif",
+            fontStyle: "italic",
+            textShadow: "0 2px 16px rgba(0,0,0,0.8)",
+            fontSize: "clamp(9px, 1vw, 13px)",
+            lineHeight: 1.6,
+            background: "rgba(0,0,0,0.3)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+            border: "1px solid rgba(255,255,255,0.03)",
+            borderLeft: "2px solid rgba(255,200,100,0.12)",
+          }}
+          key={scrollP < 0.3 ? "start" : scrollP < 0.6 ? "middle" : "end"}
+          initial={{ opacity: 0, x: 8 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          {scrollP < 0.3
+            ? "A single case file is just one piece of a much larger puzzle."
+            : scrollP < 0.6
+            ? "Hundreds of case files, each hiding a thread that connects to another."
+            : "The connections are invisible to the naked eye. But the data knows."}
+        </motion.div>
       </div>
 
       {/* DOF blur */}

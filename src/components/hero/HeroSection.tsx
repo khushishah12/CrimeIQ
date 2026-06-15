@@ -13,6 +13,9 @@ import DensityClimaxOverlay from "./DensityClimaxOverlay";
 import NationalTransitionOverlay from "./NationalTransitionOverlay";
 import DistrictConnectionLines from "./DistrictConnectionLines";
 import ChallengeOverlay from "./ChallengeOverlay";
+import NarrativeLine from "./NarrativeLine";
+import DataParadox from "./DataParadox";
+import AIThinkingOverlay from "./AIThinkingOverlay";
 import KarnatakaTypewriter from "./KarnatakaTypewriter";
 import DataPanel from "./DataPanel";
 import HeatParticles from "./HeatParticles";
@@ -32,6 +35,22 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   const dissolveOverlayPhase = Math.max(0, Math.min(1, (scrollProgress - 0.42) / 0.20));
   const challengePhase = Math.max(0, Math.min(1, (scrollProgress - 0.48) / 0.10));
   const challengeDissolve = Math.max(0, Math.min(1, (scrollProgress - 0.58) / 0.08));
+
+  // Narrative transition lines (pulse in/out)
+  const narrCityPhase = Math.max(0, Math.min(1, (scrollProgress - 0.08) / 0.06)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.18) / 0.05)));
+  const narrTracePhase = Math.max(0, Math.min(1, (scrollProgress - 0.20) / 0.05)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.28) / 0.04)));
+  const narrPaperPhase = Math.max(0, Math.min(1, (scrollProgress - 0.30) / 0.05)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.38) / 0.05)));
+  const narrChaosPhase = Math.max(0, Math.min(1, (scrollProgress - 0.40) / 0.04)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.46) / 0.04)));
+  const narr1Phase = Math.max(0, Math.min(1, (scrollProgress - 0.44) / 0.05)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.50) / 0.04)));
+  const narr2Phase = Math.max(0, Math.min(1, (scrollProgress - 0.54) / 0.04)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.58) / 0.04)));
+  const narr3Phase = Math.max(0, Math.min(1, (scrollProgress - 0.67) / 0.05)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.73) / 0.05)));
+  const narr4Phase = Math.max(0, Math.min(1, (scrollProgress - 0.76) / 0.04)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.80) / 0.04)));
+  const narr5Phase = Math.max(0, Math.min(1, (scrollProgress - 0.86) / 0.04)) * (1 - Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.04)));
+
+  // Data paradox overlay (during vizPhase)
+  const paradoxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.905) / 0.03));
+  const paradoxDissolve = Math.max(0, Math.min(1, (scrollProgress - 0.935) / 0.02));
+
   const notifPhase = Math.max(0, Math.min(1, (scrollProgress - 0.55) / 0.23));
   const connectionPhase = Math.max(0, Math.min(1, (scrollProgress - 0.60) / 0.18));
   const headlinePhase = Math.max(0, Math.min(1, (scrollProgress - 0.68) / 0.17));
@@ -46,6 +65,9 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
   const climaxPhase = Math.max(0, Math.min(1, (scrollProgress - 0.90) / 0.10));
   const headline2Phase = Math.max(0, Math.min(1, (scrollProgress - 0.93) / 0.07));
   const uiOpacity = Math.max(0, Math.min(1, 1 - (scrollProgress - 0.1) / 0.3));
+
+  // AI Thinking sequence before InvestigationScene
+  const [aiThinking, setAiThinking] = useState(false);
 
   // Investigation Scene — state-driven, auto-plays after EvidenceRoom closes
   const [investigationActive, setInvestigationActive] = useState(false);
@@ -136,6 +158,16 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
 
       <NewspaperOverlay phase={overlayPhase} dissolvePhase={dissolveOverlayPhase} />
       <ChallengeOverlay phase={challengePhase} dissolve={challengeDissolve} />
+      <NarrativeLine phase={narrCityPhase} text="Karnataka. 30 districts. Millions of people. Every movement leaves a trace." />
+      <NarrativeLine phase={narrTracePhase} text="Every crime generates data — FIRs, CCTV footage, call records, witness accounts. The trail is always there." />
+      <NarrativeLine phase={narrPaperPhase} text="The headlines capture the event. But the real story hides in the evidence that connects them all." />
+      <NarrativeLine phase={narrChaosPhase} text="A single case is a story. A thousand cases are a pattern waiting to be uncovered." />
+      <NarrativeLine phase={narr1Phase} text="Beneath the headlines, a deeper truth: volume without insight is just noise." />
+      <NarrativeLine phase={narr2Phase} text="The data is alive. Watch it flow." />
+      <NarrativeLine phase={narr3Phase} text="Every incident is a signal waiting to be decoded." />
+      <NarrativeLine phase={narr4Phase} text="Now watch as India zooms into focus — because the answer is in the details." />
+      <NarrativeLine phase={narr5Phase} text="Crime doesn't happen in a vacuum. The variables tell us nothing — so what does?" />
+      <DataParadox phase={paradoxPhase} dissolve={paradoxDissolve} />
       <NotificationCards phase={notifPhase} />
       <DistrictConnectionLines phase={connectionPhase} />
       <LeafletMap phase={leafletPhase} vizPhase={vizPhase} cinemaPhase={cinemaPhase} hidden={folderOpen || evidenceRoom || investigationActive} onIncidentClick={(i) => setSelectedIncident(i)} />
@@ -147,7 +179,9 @@ export default function HeroSection({ scrollProgress = 0 }: { scrollProgress?: n
       {folderOpen ? (
         <CaseFolder incidentIndex={selectedIncident} onClose={() => { setSelectedIncident(null); setEvidenceRoom(true); }} />
       ) : evidenceRoom ? (
-        <EvidenceRoom onClose={() => { setEvidenceRoom(false); setInvestigationActive(true); setInvProgress(0); }} />
+        <EvidenceRoom onClose={() => { setEvidenceRoom(false); setAiThinking(true); setTimeout(() => { setAiThinking(false); setInvestigationActive(true); setInvProgress(0); }, 1800); }} />
+      ) : aiThinking ? (
+        <AIThinkingOverlay active={true} />
       ) : investigationActive ? (
         <InvestigationScene
           tablePhase={Math.max(0, Math.min(1, (invProgress - 0.0) / 0.20))}

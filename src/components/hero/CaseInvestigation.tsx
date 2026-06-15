@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { motion } from "framer-motion";
 
 interface DocCard {
   id: string;
@@ -394,6 +395,49 @@ export default function CaseInvestigation({ phase = 0 }: { phase?: number }) {
           </div>
         </div>
       </div>
+
+      {/* Narrative overlay — right side */}
+      <motion.div
+        className="fixed z-20 pointer-events-none"
+        style={{ right: "6%", top: "50%", transform: "translateY(-50%)", maxWidth: 280 }}
+        animate={{ opacity: Math.min(0.9, p * 0.9) }}
+      >
+        <motion.div
+          className="rounded-lg text-left px-4 py-3"
+          style={{
+            color: "rgba(255,255,255,0.3)",
+            fontFamily: "Georgia, serif",
+            fontStyle: "italic",
+            textShadow: "0 2px 16px rgba(0,0,0,0.8)",
+            fontSize: "clamp(9px, 1vw, 13px)",
+            lineHeight: 1.6,
+            background: "rgba(0,0,0,0.3)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+            border: "1px solid rgba(255,255,255,0.03)",
+            borderLeft: "2px solid rgba(96,165,250,0.12)",
+          }}
+          key={
+            descendP > 0.5 ? "descend" :
+            folderOpenP > 0.5 ? "folder" :
+            docsRevealP > 0.5 ? "docs" :
+            zoomInP > 0.5 ? "zoom" :
+            branchP > 0.5 ? "branch" :
+            "expand"
+          }
+          initial={{ opacity: 0, x: 8 }}
+          animate={{ opacity: Math.min(1, p), y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          {descendP > 0.5 && folderOpenP < 0.5 ? "The investigation begins with a single case file." :
+           folderOpenP > 0.5 && docsRevealP < 0.5 ? "Open the file. Read the details. Every case has a story." :
+           docsRevealP > 0.5 && zoomInP < 0.5 ? "The evidence accumulates — each document a piece of the puzzle." :
+           zoomInP > 0.5 && branchP < 0.5 ? "Zoom in. The details matter more than you think." :
+           branchP > 0.5 && expandP < 0.5 ? "One case leads to another. Connections begin to surface." :
+           expandP > 0.5 && headlineP < 0.5 ? "The web expands. Every case file is a node in a much larger network." :
+           "Every incident leaves a trail. The trail reveals the pattern."}
+        </motion.div>
+      </motion.div>
 
       {/* Ambient particles */}
       {Array.from({ length: 20 }).map((_, i) => {
